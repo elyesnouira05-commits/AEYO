@@ -1,47 +1,38 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "driver/gpio.h"
-#include "driver/ledc.h"
+#include "esp_log.h"
+#include "esp_adc/adc_oneshot.h"
+#include "esp_adc/adc_cali.h"
+#include "esp_adc/adc_cali_scheme.h"
 
-#define LED_VERTE  GPIO_NUM_5
-#define LED_ROUGE  GPIO_NUM_7
-#define BUZZER     GPIO_NUM_10
+static const char *TAG = "MQ5";
 
 void app_main(void)
 {
-    /* LED en sortie */
-    gpio_config_t io = {
-        .pin_bit_mask = (1ULL << LED_VERTE) | (1ULL << LED_ROUGE),
-        .mode = GPIO_MODE_OUTPUT,
-    };
-    gpio_config(&io);
+    /* ADC1 canal 0 = GPIO1 */
+    adc_oneshot_unit_handle_t adc;
+    adc_oneshot_unit_init_cfg_t ucfg = { .unit_id = ADC_UNIT_1 };
+    ESP_ERROR_CHECK(adc_oneshot_new_unit(&ucfg, &adc));
 
-    /* Buzzer en PWM 2 kHz, rapport cyclique à 0 au départ */
-    ledc_timer_config_t t = {
-        .speed_mode = LEDC_LOW_SPEED_MODE, .timer_num = LEDC_TIMER_0,
-        .duty_resolution = LEDC_TIMER_10_BIT, .freq_hz = 2000,
-        .clk_cfg = LEDC_AUTO_CLK,
+    adc_oneshot_chan_cfg_t ccfg = {
+        .atten = ADC_ATTEN_DB_12,       /* plage 0 à ~3,1 V */
+        .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
-    ledc_timer_config(&t);
-    ledc_channel_config_t c = {
-        .speed_mode = LEDC_LOW_SPEED_MODE, .channel = LEDC_CHANNEL_0,
-        .timer_sel = LEDC_TIMER_0, .gpio_num = BUZZER, .duty = 0,
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, ADC_CHANNEL_0, &ccfg));
+
+    /* Calibration pour obtenir des millivolts fiables */
+    adc_cali_handle_t cali;
+    adc_cali_curve_fitting_config_t cal = {
+        .unit_id = ADC_UNIT_1, .chan = ADC_CHANNEL_0,
+        .atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
-    ledc_channel_config(&c);
+    ESP_ERROR_CHECK(adc_cali_create_scheme_curve_fitting(&cal, &cali));
 
     while (1) {
-        gpio_set_level(LED_VERTE, 1); gpio_set_level(LED_ROUGE, 0);
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        gpio_set_level(LED_VERTE, 0); gpio_set_level(LED_ROUGE, 1);
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        gpio_set_level(LED_ROUGE, 0);
-        for (int i = 0; i < 3; i++) {          /* 3 bips */
-            ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 512);
-            ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
-            vTaskDelay(pdMS_TO_TICKS(200));
-            ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0);
-            ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
-            vTaskDelay(pdMS_TO_TICKS(200));
-        }
+        int brut, mv;
+        adc_oneshot_read(adc, ADC_CHANNEL_0, &brut);
+        adc_cali_raw_to_voltage(cali, brut, &mv);
+        ESP_LOGI(TAG, "brut=%d  tension=%d mV", brut, mv);
+        vTaskDelay(pdMS_TO_TICKS(500));
     }
 }
