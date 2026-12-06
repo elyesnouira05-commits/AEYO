@@ -1,38 +1,239 @@
+/*
+ * AEYO - Détecteur de gaz (ESP32-S3, ESP-IDF v6.1.1)
+ *
+ * Câblage :
+ *   - MQ-5 (sortie analogique AO) -> GPIO1 (ADC1 canal 0)
+ *   - LED verte                   -> GPIO5
+ *   - LED rouge                   -> GPIO7
+ *   - Buzzer (PWM LEDC)           -> GPIO10
+ *   - DHT11                       -> GPIO4 (non utilisé pour l'instant)
+ *
+ * Règle métier :
+ *   - tension < 1200 mV  : NORMAL (LED verte allumée, LED rouge éteinte, buzzer muet)
+ *   - tension >= 1200 mV : ALARME (LED rouge allumée, LED verte éteinte, buzzer actif)
+ *
+ * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h
+ */
+
+#include <stdbool.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
+#include "esp_err.h"
+#include "driver/gpio.h"
+#include "driver/ledc.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 
-static const char *TAG = "MQ5";
+static const char *TAG = "AEYO";
 
+/* ---------- Brochage ---------- */
+#define PIN_LED_VERTE        GPIO_NUM_5
+#define PIN_LED_ROUGE        GPIO_NUM_7
+#define PIN_BUZZER           GPIO_NUM_10
+
+/* ---------- ADC (MQ-5 sur GPIO1 = ADC1 canal 0) ---------- */
+#define MQ5_ADC_UNIT         ADC_UNIT_1
+#define MQ5_ADC_CANAL        ADC_CHANNEL_0
+#define MQ5_ADC_ATTEN        ADC_ATTEN_DB_12      /* plage d'entrée ~0 à 3,1 V */
+#define MQ5_ADC_BITWIDTH     ADC_BITWIDTH_DEFAULT /* 12 bits sur l'ESP32-S3 */
+
+/* ---------- Règle métier ---------- */
+#define SEUIL_GAZ_MV         1200                 /* seuil d'alarme : 1,2 V */
+#define PERIODE_MESURE_MS    500                  /* une mesure toutes les 500 ms */
+
+/* ---------- Buzzer (LEDC / PWM) ---------- */
+#define BUZZER_LEDC_MODE     LEDC_LOW_SPEED_MODE  /* seul mode disponible sur l'S3 */
+#define BUZZER_LEDC_TIMER    LEDC_TIMER_0
+#define BUZZER_LEDC_CANAL    LEDC_CHANNEL_0
+#define BUZZER_LEDC_RESOL    LEDC_TIMER_10_BIT    /* rapport cyclique de 0 à 1023 */
+#define BUZZER_FREQ_HZ       2700                 /* fréquence typique d'un buzzer piézo */
+#define BUZZER_DUTY_ACTIF    512                  /* 50 % : volume maximal pour un piézo */
+#define BUZZER_DUTY_MUET     0
+
+/* Valeurs approximatives utilisées si la calibration n'est pas disponible */
+#define ADC_RAW_MAX          4095
+#define ADC_PLAGE_APPROX_MV  3100
+
+/* Handles globaux des pilotes */
+static adc_oneshot_unit_handle_t s_adc_handle = NULL;
+static adc_cali_handle_t s_cali_handle = NULL;
+static bool s_cali_ok = false;
+
+/* -------------------------------------------------------------------------- */
+/* Initialisation de l'ADC1 en mode oneshot + calibration                      */
+/* -------------------------------------------------------------------------- */
+static void adc_init(void)
+{
+    /* Création de l'unité ADC1 */
+    adc_oneshot_unit_init_cfg_t unit_cfg = {
+        .unit_id = MQ5_ADC_UNIT,
+        .ulp_mode = ADC_ULP_MODE_DISABLE,
+    };
+    ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit_cfg, &s_adc_handle));
+
+    /* Configuration du canal 0 (GPIO1) : atténuation 12 dB, résolution par défaut */
+    adc_oneshot_chan_cfg_t chan_cfg = {
+        .atten = MQ5_ADC_ATTEN,
+        .bitwidth = MQ5_ADC_BITWIDTH,
+    };
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(s_adc_handle, MQ5_ADC_CANAL, &chan_cfg));
+
+    /* Calibration : l'ESP32-S3 utilise le schéma "curve fitting" (valeurs eFuse) */
+#if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
+    adc_cali_curve_fitting_config_t cali_cfg = {
+        .unit_id = MQ5_ADC_UNIT,
+        .chan = MQ5_ADC_CANAL,
+        .atten = MQ5_ADC_ATTEN,
+        .bitwidth = MQ5_ADC_BITWIDTH,
+    };
+    esp_err_t err = adc_cali_create_scheme_curve_fitting(&cali_cfg, &s_cali_handle);
+    if (err == ESP_OK) {
+        s_cali_ok = true;
+        ESP_LOGI(TAG, "Calibration ADC activée (curve fitting)");
+    } else {
+        ESP_LOGW(TAG, "Calibration ADC indisponible (%s), conversion approximative utilisée",
+                 esp_err_to_name(err));
+    }
+#else
+    ESP_LOGW(TAG, "Schéma de calibration non supporté, conversion approximative utilisée");
+#endif
+}
+
+/* -------------------------------------------------------------------------- */
+/* Initialisation des LED (GPIO5 et GPIO7 en sortie)                           */
+/* -------------------------------------------------------------------------- */
+static void leds_init(void)
+{
+    gpio_config_t io_cfg = {
+        .pin_bit_mask = (1ULL << PIN_LED_VERTE) | (1ULL << PIN_LED_ROUGE),
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
+    };
+    ESP_ERROR_CHECK(gpio_config(&io_cfg));
+
+    /* LEDs éteintes au démarrage */
+    gpio_set_level(PIN_LED_VERTE, 0);
+    gpio_set_level(PIN_LED_ROUGE, 0);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Initialisation du LEDC (PWM) pour le buzzer sur GPIO10                      */
+/* -------------------------------------------------------------------------- */
+static void buzzer_init(void)
+{
+    /* Timer PWM : fixe la fréquence et la résolution */
+    ledc_timer_config_t timer_cfg = {
+        .speed_mode = BUZZER_LEDC_MODE,
+        .timer_num = BUZZER_LEDC_TIMER,
+        .duty_resolution = BUZZER_LEDC_RESOL,
+        .freq_hz = BUZZER_FREQ_HZ,
+        .clk_cfg = LEDC_AUTO_CLK,
+    };
+    ESP_ERROR_CHECK(ledc_timer_config(&timer_cfg));
+
+    /* Canal PWM relié au GPIO10, muet au démarrage */
+    ledc_channel_config_t chan_cfg = {
+        .gpio_num = PIN_BUZZER,
+        .speed_mode = BUZZER_LEDC_MODE,
+        .channel = BUZZER_LEDC_CANAL,
+        .timer_sel = BUZZER_LEDC_TIMER,
+        .duty = BUZZER_DUTY_MUET,
+        .hpoint = 0,
+    };
+    ESP_ERROR_CHECK(ledc_channel_config(&chan_cfg));
+}
+
+/* Applique un rapport cyclique au buzzer (0 = muet) */
+static void buzzer_set(uint32_t duty)
+{
+    ESP_ERROR_CHECK(ledc_set_duty(BUZZER_LEDC_MODE, BUZZER_LEDC_CANAL, duty));
+    ESP_ERROR_CHECK(ledc_update_duty(BUZZER_LEDC_MODE, BUZZER_LEDC_CANAL));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lecture du MQ-5 : renvoie la tension en mV, ou -1 en cas d'erreur           */
+/* -------------------------------------------------------------------------- */
+static int mq5_lire_mv(int *raw_out)
+{
+    int raw = 0;
+    esp_err_t err = adc_oneshot_read(s_adc_handle, MQ5_ADC_CANAL, &raw);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Erreur de lecture ADC : %s", esp_err_to_name(err));
+        return -1;
+    }
+    *raw_out = raw;
+
+    int mv = 0;
+    if (s_cali_ok) {
+        /* Conversion précise brut -> mV grâce à la calibration */
+        ESP_ERROR_CHECK(adc_cali_raw_to_voltage(s_cali_handle, raw, &mv));
+    } else {
+        /* Repli : conversion linéaire approximative */
+        mv = raw * ADC_PLAGE_APPROX_MV / ADC_RAW_MAX;
+    }
+    return mv;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Applique l'état NORMAL ou ALARME aux sorties                                */
+/* -------------------------------------------------------------------------- */
+static void appliquer_etat(bool alarme)
+{
+    if (alarme) {
+        gpio_set_level(PIN_LED_ROUGE, 1);
+        gpio_set_level(PIN_LED_VERTE, 0);
+        buzzer_set(BUZZER_DUTY_ACTIF);
+    } else {
+        gpio_set_level(PIN_LED_ROUGE, 0);
+        gpio_set_level(PIN_LED_VERTE, 1);
+        buzzer_set(BUZZER_DUTY_MUET);
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Point d'entrée                                                              */
+/* -------------------------------------------------------------------------- */
 void app_main(void)
 {
-    /* ADC1 canal 0 = GPIO1 */
-    adc_oneshot_unit_handle_t adc;
-    adc_oneshot_unit_init_cfg_t ucfg = { .unit_id = ADC_UNIT_1 };
-    ESP_ERROR_CHECK(adc_oneshot_new_unit(&ucfg, &adc));
+    ESP_LOGI(TAG, "Démarrage du détecteur de gaz AEYO");
 
-    adc_oneshot_chan_cfg_t ccfg = {
-        .atten = ADC_ATTEN_DB_12,       /* plage 0 à ~3,1 V */
-        .bitwidth = ADC_BITWIDTH_DEFAULT,
-    };
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, ADC_CHANNEL_0, &ccfg));
+    adc_init();
+    leds_init();
+    buzzer_init();
 
-    /* Calibration pour obtenir des millivolts fiables */
-    adc_cali_handle_t cali;
-    adc_cali_curve_fitting_config_t cal = {
-        .unit_id = ADC_UNIT_1, .chan = ADC_CHANNEL_0,
-        .atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT,
-    };
-    ESP_ERROR_CHECK(adc_cali_create_scheme_curve_fitting(&cal, &cali));
+    /* Remarque : le MQ-5 a besoin d'un temps de chauffe (quelques minutes)
+     * avant que ses mesures soient fiables. */
+
+    bool alarme_precedente = false;
+    bool premier_passage = true;
 
     while (1) {
-        int brut, mv;
-        adc_oneshot_read(adc, ADC_CHANNEL_0, &brut);
-        adc_cali_raw_to_voltage(cali, brut, &mv);
-        ESP_LOGI(TAG, "brut=%d  tension=%d mV", brut, mv);
-        vTaskDelay(pdMS_TO_TICKS(500));
+        int raw = 0;
+        int mv = mq5_lire_mv(&raw);
+
+        if (mv >= 0) {
+            bool alarme = (mv >= SEUIL_GAZ_MV);
+
+            ESP_LOGI(TAG, "MQ-5 : brut = %4d | tension = %4d mV | état = %s",
+                     raw, mv, alarme ? "ALARME" : "NORMAL");
+
+            /* On ne met à jour les sorties que si l'état change */
+            if (premier_passage || alarme != alarme_precedente) {
+                appliquer_etat(alarme);
+                if (alarme) {
+                    ESP_LOGW(TAG, "FUITE DE GAZ DÉTECTÉE (%d mV >= %d mV)", mv, SEUIL_GAZ_MV);
+                } else if (!premier_passage) {
+                    ESP_LOGI(TAG, "Retour à la normale");
+                }
+                alarme_precedente = alarme;
+                premier_passage = false;
+            }
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(PERIODE_MESURE_MS));
     }
 }
