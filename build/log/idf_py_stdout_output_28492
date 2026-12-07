@@ -1,0 +1,508 @@
+Command: C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:\Users\elyes\Desktop\.espressif\v6.1.1\esp-idf\tools/idf_monitor.py -p COM5 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\aeyo.elf C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\bootloader\bootloader.elf -m 'C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe' 'C:\Users\elyes\Desktop\.espressif\v6.1.1\esp-idf\tools\idf.py' '-p' 'COM5' --force-color
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x42003237
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1540
+load:0x403c8700,len:0xf24
+load:0x403cb700,len:0x318c
+entry 0x403c8920
+[0;32mI (24) boot: ESP-IDF v6.1.1 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec  7 2026 17:15:23[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (25) qio_mode: Enabling default flash chip QIO[0m
+[0;32mI (29) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (33) boot.esp32s3: SPI Mode       : QIO[0m
+[0;32mI (36) boot.esp32s3: SPI Flash Size : 16MB[0m
+[0;32mI (40) boot: Partition Table:[0m
+[0;32mI (43) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (49) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (56) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (62) boot:  2 factory          factory app      00 00 00010000 00300000[0m
+[0;32mI (69) boot:  3 coco_det         Unknown data     01 82 00310000 00300000[0m
+[0;32mI (75) boot:  4 littlefs         Unknown data     01 83 00610000 00200000[0m
+[0;32mI (82) esp_image: segment 0: paddr=00010020 vaddr=3c180020 size=4a718h (304920) map[0m
+[0;32mI (136) esp_image: segment 1: paddr=0005a740 vaddr=3fca0f00 size=058d8h ( 22744) load[0m
+[0;32mI (141) esp_image: segment 2: paddr=00060020 vaddr=42000020 size=178f7ch (1544060) map[0m
+[0;32mI (380) esp_image: segment 3: paddr=001d8fa4 vaddr=3fca67d8 size=00044h (    68) load[0m
+[0;32mI (381) esp_image: segment 4: paddr=001d8ff0 vaddr=40378000 size=18e8ch (102028) load[0m
+[0;32mI (404) esp_image: segment 5: paddr=001f1e84 vaddr=50000000 size=00024h (    36) load[0m
+[0;32mI (405) esp_image: segment 6: paddr=001f1eb0 vaddr=600fe000 size=00030h (    48) load[0m
+[0;32mI (419) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (425) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (425) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (425) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (427) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (432) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (436) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (440) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (445) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (450) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (454) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (460) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (464) MSPI Timing: Enter psram timing tuning[0m
+[0;32mI (469) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (472) esp_psram: Speed: 80MHz[0m
+[0;32mI (475) cpu_start: Multicore app[0m
+[0;32mI (763) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (771) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (772) cpu_start: Pro cpu start user code[0m
+[0;32mI (772) cpu_start: cpu freq: 240000000 Hz[0m
+[0;32mI (773) app_init: Application information:[0m
+[0;32mI (777) app_init: Project name:     aeyo[0m
+[0;32mI (781) app_init: App version:      2c6e2f0-dirty[0m
+[0;32mI (785) app_init: Compile time:     Dec  7 2026 17:12:41[0m
+[0;32mI (790) app_init: ELF file SHA256:  bfad3a42a...[0m
+[0;32mI (795) app_init: ESP-IDF:          v6.1.1[0m
+[0;32mI (798) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (802) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (806) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (810) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (816) heap_init: At 3FCAC730 len 0003CFE0 (243 KiB): RAM[0m
+[0;32mI (821) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (827) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (834) spi_flash: detected chip: boya[0m
+[0;32mI (837) spi_flash: flash io: qio[0m
+[0;32mI (840) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (846) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (864) main_task: Started on CPU0[0m
+[0;32mI (864) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (864) main_task: Calling app_main()[0m
+[0;32mI (864) AEYO: Démarrage du détecteur de gaz AEYO[0m
+[0;32mI (884) AEYO: Seuil lu en NVS : 1200 mV[0m
+[0;32mI (884) AEYO: Calibration ADC activée (curve fitting)[0m
+[0;32mI (884) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 40, Light sleep: ENABLED[0m
+[0;32mI (894) sleep: Code start at 0x42000020, total 1544060, data start at 0x3c000000, total 33554432 Bytes[0m
+[0;32mI (904) AEYO: Gestion d'énergie activée : 40-240 MHz, Light Sleep automatique[0m
+[0;32mI (914) AEYO_IA: LittleFS monté sur /littlefs : 65536 / 2097152 octets utilisés[0m
+[0;32mI (914) AEYO_IA: Tâche IA prête : envoie un nom de fichier (MQTT aeyo/image/run ou moniteur série)[0m
+[0;32mI (914) pp: pp rom version: e7ae62f[0m
+[0;32mI (934) net80211: net80211 rom version: e7ae62f[0m
+[0;32mI (924) AEYO: Moniteur série : console sur UART0[0m
+[0;32mI (934) AEYO: Moniteur série : tape un nom d'image (ex. test.jpg) puis Entrée, ou "ls"[0m
+[0;32mI (944) AEYO: MQ-5 : brut =  952 | tension =  843 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (944) wifi:wifi driver task: 3fcc3320, prio:23, stack:6656, core=0[0m
+[0;32mI (974) wifi:wifi firmware version: 5bb751d[0m
+[0;32mI (974) wifi:wifi certification version: v7.0[0m
+[0;32mI (974) wifi:config NVS flash: enabled[0m
+[0;32mI (974) wifi:config nano formatting: disabled[0m
+[0;32mI (984) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (984) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (994) wifi:Init management short buffer num: 32[0m
+[0;32mI (994) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (1004) wifi:Init static tx FG buffer num: 2[0m
+[0;32mI (1004) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (1004) wifi:Init static rx buffer num: 10[0m
+[0;32mI (1014) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (1014) wifi_init: rx ba win: 6[0m
+[0;32mI (1014) wifi_init: accept mbox: 6[0m
+[0;32mI (1024) wifi_init: tcpip mbox: 32[0m
+[0;32mI (1024) wifi_init: udp mbox: 6[0m
+[0;32mI (1034) wifi_init: tcp mbox: 6[0m
+[0;32mI (1034) wifi_init: tcp tx win: 5760[0m
+[0;32mI (1034) wifi_init: tcp rx win: 5760[0m
+[0;32mI (1034) wifi_init: tcp mss: 1440[0m
+[0;32mI (1044) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (1044) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (1044) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10[0m
+[0;32mI (1094) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)[0m
+[0;32mI (1144) wifi:mode : sta (28:84:85:8a:1e:74)[0m
+[0;32mI (1144) wifi:enable tsf[0m
+[0;32mI (1144) wifi:Set ps type: 1, coexist: 0[0m
+
+[0;32mI (1144) AEYO_NET: Connexion au Wi-Fi "TUNISIETELECOM-2.4G-Ntt2"...[0m
+[0;32mI (1154) wifi:new:<9,0>, old:<1,0>, ap:<255,255>, sta:<9,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (1164) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (1164) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (1184) wifi:state: assoc -> init (0x2a0)[0m
+[0;33mW (1194) AEYO_NET: Wi-Fi déconnecté (raison 203), nouvelle tentative...[0m
+[0;32mI (1454) AEYO: MQ-5 : brut =  937 | tension =  830 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (1954) AEYO: MQ-5 : brut =  935 | tension =  828 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (2454) AEYO: MQ-5 : brut =  935 | tension =  828 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (2954) AEYO: MQ-5 : brut =  947 | tension =  840 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (3454) AEYO: MQ-5 : brut =  951 | tension =  842 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (3484) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (3494) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (3494) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (3534) wifi:connected with TUNISIETELECOM-2.4G-Ntt2, aid = 18, channel 9, BW20, bssid = f8:3e:95:42:21:00[0m
+[0;32mI (3534) wifi:security: WPA2-PSK, phy: bgn, rssi: -59, cipher(pairwise:CCMP, group:CCMP), pmf:0[0m
+[0;32mI (3544) wifi:pm start, type: 1[0m
+
+[0;32mI (3544) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (3544) wifi:set rx beacon pti, rx_bcn_pti: 0, bcn_timeout: 25000, mt_pti: 0, mt_time: 10000[0m
+[0;32mI (3564) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (3954) AEYO: MQ-5 : brut =  939 | tension =  832 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (4454) AEYO: MQ-5 : brut = 1003 | tension =  886 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (4954) AEYO: MQ-5 : brut =  981 | tension =  868 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (5454) AEYO: MQ-5 : brut =  975 | tension =  861 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (5954) AEYO: MQ-5 : brut =  949 | tension =  840 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (6454) AEYO: MQ-5 : brut =  923 | tension =  816 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (6774) esp_netif_handlers: sta ip: 192.168.100.17, mask: 255.255.255.0, gw: 192.168.100.1[0m
+[0;32mI (6774) AEYO_NET: Wi-Fi connecté, IP = 192.168.100.17[0m
+[0;32mI (6854) AEYO_NET: MQTT connecté à mqtt://192.168.100.8:1883[0m
+[0;32mI (6864) wifi:<ba-add>idx:0 (ifx:0, f8:3e:95:42:21:00), tid:0, ssn:5, winSize:64[0m
+[0;32mI (6954) AEYO: MQ-5 : brut =  956 | tension =  846 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (7454) AEYO: MQ-5 : brut = 1401 | tension = 1228 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (7454) AEYO: FUITE DE GAZ DÉTECTÉE (1228 mV >= 1200 mV)[0m
+[0;32mI (7954) AEYO: MQ-5 : brut = 1610 | tension = 1406 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (8454) AEYO: MQ-5 : brut = 1595 | tension = 1393 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (8954) AEYO: MQ-5 : brut = 1546 | tension = 1352 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (9454) AEYO: MQ-5 : brut = 1573 | tension = 1375 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (9954) AEYO: MQ-5 : brut = 1518 | tension = 1328 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (10454) AEYO: MQ-5 : brut = 1544 | tension = 1351 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (10954) AEYO: MQ-5 : brut = 1529 | tension = 1338 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (11454) AEYO: MQ-5 : brut = 1513 | tension = 1323 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (11774) AEYO_NET: Télémétrie publiée : {"tension_mv":1323,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (11954) AEYO: MQ-5 : brut = 1495 | tension = 1308 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (12454) AEYO: MQ-5 : brut = 1483 | tension = 1297 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (12954) AEYO: MQ-5 : brut = 1471 | tension = 1287 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (13454) AEYO: MQ-5 : brut = 1455 | tension = 1274 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (13954) AEYO: MQ-5 : brut = 1443 | tension = 1263 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (14454) AEYO: MQ-5 : brut = 1428 | tension = 1251 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (14954) AEYO: MQ-5 : brut = 1403 | tension = 1229 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (15454) AEYO: MQ-5 : brut = 1402 | tension = 1228 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (15954) AEYO: MQ-5 : brut = 1359 | tension = 1191 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (15954) AEYO: Retour à la normale[0m
+[0;32mI (16454) AEYO: MQ-5 : brut = 1373 | tension = 1204 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (16454) AEYO: FUITE DE GAZ DÉTECTÉE (1204 mV >= 1200 mV)[0m
+[0;32mI (16774) AEYO_NET: Télémétrie publiée : {"tension_mv":1204,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (16954) AEYO: MQ-5 : brut = 1363 | tension = 1194 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (16954) AEYO: Retour à la normale[0m
+[0;32mI (17454) AEYO: MQ-5 : brut = 1344 | tension = 1178 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (17954) AEYO: MQ-5 : brut = 1331 | tension = 1167 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (18454) AEYO: MQ-5 : brut = 1321 | tension = 1159 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (18954) AEYO: MQ-5 : brut = 1309 | tension = 1148 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (19454) AEYO: MQ-5 : brut = 1295 | tension = 1137 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (19954) AEYO: MQ-5 : brut = 1289 | tension = 1130 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (20454) AEYO: MQ-5 : brut = 1273 | tension = 1117 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (20954) AEYO: MQ-5 : brut = 1261 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (21454) AEYO: MQ-5 : brut = 1255 | tension = 1101 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (21774) AEYO_NET: Télémétrie publiée : {"tension_mv":1101,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (21954) AEYO: MQ-5 : brut = 1211 | tension = 1064 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (22204) AEYO_NET: Image demandée par MQTT : sciseaux.jpg[0m
+[0;32mI (22204) AEYO_IA: Demande MQTT mise en file : sciseaux.jpg[0m
+[0;32mI (22204) AEYO_IA: Demande MQTT : analyse de /littlefs/sciseaux.jpg[0m
+[1;31mE (22214) AEYO_IA: Fichier introuvable : /littlefs/sciseaux.jpg (tape "ls" pour voir les fichiers)[0m
+[0;32mI (22224) AEYO_IA: PSRAM libre : 8381332 octets[0m
+[0;32mI (22454) AEYO: MQ-5 : brut = 1235 | tension = 1085 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (22954) AEYO: MQ-5 : brut = 1230 | tension = 1081 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (23454) AEYO: MQ-5 : brut = 1216 | tension = 1069 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (23954) AEYO: MQ-5 : brut = 1210 | tension = 1064 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (24454) AEYO: MQ-5 : brut = 1174 | tension = 1034 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (24954) AEYO: MQ-5 : brut = 1198 | tension = 1054 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (25454) AEYO: MQ-5 : brut = 1189 | tension = 1047 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (25954) AEYO: MQ-5 : brut = 1183 | tension = 1039 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (26454) AEYO: MQ-5 : brut = 1181 | tension = 1038 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (26774) AEYO_NET: Télémétrie publiée : {"tension_mv":1038,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (26954) AEYO: MQ-5 : brut = 1143 | tension = 1007 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (27454) AEYO: MQ-5 : brut = 1171 | tension = 1031 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (27954) AEYO: MQ-5 : brut = 1163 | tension = 1022 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (28454) AEYO: MQ-5 : brut = 1161 | tension = 1022 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (28954) AEYO: MQ-5 : brut = 1149 | tension = 1011 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (29454) AEYO: MQ-5 : brut = 1143 | tension = 1007 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (29954) AEYO: MQ-5 : brut = 1143 | tension = 1007 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (30454) AEYO: MQ-5 : brut = 1140 | tension = 1004 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (30494) AEYO_NET: Image demandée par MQTT : sciseaux.jpg[0m
+[0;32mI (30494) AEYO_IA: Demande MQTT mise en file : sciseaux.jpg[0m
+[0;32mI (30494) AEYO_IA: Demande MQTT : analyse de /littlefs/sciseaux.jpg[0m
+[1;31mE (30514) AEYO_IA: Fichier introuvable : /littlefs/sciseaux.jpg (tape "ls" pour voir les fichiers)[0m
+[0;32mI (30514) AEYO_IA: PSRAM libre : 8381332 octets[0m
+[0;32mI (30954) AEYO: MQ-5 : brut = 1135 | tension = 1000 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (31454) AEYO: MQ-5 : brut = 1131 | tension =  996 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (31774) AEYO_NET: Télémétrie publiée : {"tension_mv":996,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (31954) AEYO: MQ-5 : brut = 1084 | tension =  955 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (32454) AEYO: MQ-5 : brut = 1127 | tension =  992 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (32954) AEYO: MQ-5 : brut = 1094 | tension =  963 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (33454) AEYO: MQ-5 : brut = 1117 | tension =  984 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (33954) AEYO: MQ-5 : brut = 1115 | tension =  982 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (34454) AEYO: MQ-5 : brut = 1113 | tension =  981 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (34954) AEYO: MQ-5 : brut = 1109 | tension =  977 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (35454) AEYO: MQ-5 : brut = 1108 | tension =  977 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (35954) AEYO: MQ-5 : brut = 1103 | tension =  972 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (36454) AEYO: MQ-5 : brut = 1099 | tension =  968 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (36774) AEYO_NET: Télémétrie publiée : {"tension_mv":968,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (36954) AEYO: MQ-5 : brut = 1067 | tension =  942 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (37454) AEYO: MQ-5 : brut = 1095 | tension =  964 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (37954) AEYO: MQ-5 : brut = 1094 | tension =  963 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (38454) AEYO: MQ-5 : brut = 1085 | tension =  957 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (38954) AEYO: MQ-5 : brut = 1083 | tension =  954 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (39454) AEYO: MQ-5 : brut = 1067 | tension =  942 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (39954) AEYO: MQ-5 : brut = 1123 | tension =  989 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (40454) AEYO: MQ-5 : brut = 1079 | tension =  951 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (40954) AEYO: MQ-5 : brut = 1078 | tension =  951 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (41454) AEYO: MQ-5 : brut = 1043 | tension =  921 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (41774) AEYO_NET: Télémétrie publiée : {"tension_mv":921,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (41954) AEYO: MQ-5 : brut = 1082 | tension =  954 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (42454) AEYO: MQ-5 : brut = 1077 | tension =  949 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (42954) AEYO: MQ-5 : brut = 1067 | tension =  942 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (43454) AEYO: MQ-5 : brut = 1067 | tension =  942 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (43954) AEYO: MQ-5 : brut = 1014 | tension =  895 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (44454) AEYO: MQ-5 : brut = 1101 | tension =  969 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (44954) AEYO: MQ-5 : brut = 1067 | tension =  942 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (45454) AEYO: MQ-5 : brut = 1099 | tension =  968 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (45954) AEYO: MQ-5 : brut = 1097 | tension =  966 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (46454) AEYO: MQ-5 : brut = 1097 | tension =  966 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (46774) AEYO_NET: Télémétrie publiée : {"tension_mv":966,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (46954) AEYO: MQ-5 : brut = 1096 | tension =  966 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (46954) AEYO: Mode ÉCO : Light Sleep autorisé, mesure toutes les 2000 ms[0m
+[0;32mI (48964) AEYO: MQ-5 : brut = 1086 | tension =  958 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (50964) AEYO: MQ-5 : brut = 1083 | tension =  954 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (51774) AEYO_NET: Télémétrie publiée : {"tension_mv":954,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (52964) AEYO: MQ-5 : brut = 1087 | tension =  959 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (54964) AEYO: MQ-5 : brut = 1065 | tension =  939 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (56774) AEYO_NET: Télémétrie publiée : {"tension_mv":939,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (56964) AEYO: MQ-5 : brut = 1048 | tension =  923 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (58964) AEYO: MQ-5 : brut = 1014 | tension =  895 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (60964) AEYO: MQ-5 : brut = 1039 | tension =  917 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (60964) AEYO: RAPPORT;uptime_s=60;actif_s=46;eco_s=14;eco_pct=23;passages_eco=1;mode=ECO[0m
+Time since boot up: 60147570 us
+Lock stats:
+Name            Type            Arg    Active    Total_count    Time(us)        Time(%) 
+wifi            APB_FREQ_MAX    0      0         566            9135694         16 %
+aeyo_console    NO_LIGHT_SLEEP  0      0         0              0               0  %
+uart_driver     APB_FREQ_MAX    0      0         14206          316246          1  %
+aeyo_actif      NO_LIGHT_SLEEP  0      0         1              46050333        77 %
+usb_serial_jtag NO_LIGHT_SLEEP  0      1         1              60110578        100%
+rtos1           CPU_FREQ_MAX    0      0         6409           2226601         4  %
+rtos0           CPU_FREQ_MAX    0      1         7393           2012630         4  %
+
+Mode stats:
+Mode      CPU_freq    Time(us)    Time(%)   
+SLEEP     40 M        0           0 %
+APB_MIN   40 M        48351290    80%
+APB_MAX   80 M        7760930     12%
+CPU_MAX   240M        4058042     6 %
+
+Sleep stats:
+light_sleep_counts:0  light_sleep_reject_counts:0
+[0;32mI (61774) AEYO_NET: Télémétrie publiée : {"tension_mv":917,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (63064) AEYO: MQ-5 : brut = 1007 | tension =  890 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (65064) AEYO: MQ-5 : brut = 1032 | tension =  912 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (65214) AEYO_NET: Image demandée par MQTT : ciseaux.jpg[0m
+[0;32mI (65214) AEYO_IA: Demande MQTT mise en file : ciseaux.jpg[0m
+[0;32mI (65214) AEYO_IA: Demande MQTT : analyse de /littlefs/ciseaux.jpg[0m
+[0;32mI (65244) AEYO_IA: Image décodée : 320 x 213 pixels[0m
+[0;32mI (65244) FbsLoader: The storage free size is 22720 KB[0m
+[0;32mI (65244) FbsLoader: The partition size is 3072 KB[0m
+[0;33mW (65534) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.[0m
+[0;32mI (66524) AEYO_IA: Inférence terminée en 1278 ms, 1 objet(s) détecté(s)[0m
+[0;32mI (66524) AEYO_IA:   classe = scissors       (index 76) | confiance =  97.1 % | boîte = [70, 12, 302, 196][0m
+[0;32mI (66544) AEYO_IA: Classe retenue : scissors (97.1 %)[0m
+[0;32mI (66544) AEYO_IA: Action : auto-test, 3 clignotements des LED[0m
+[0;32mI (66774) AEYO_NET: Télémétrie publiée : {"tension_mv":912,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (67064) AEYO: MQ-5 : brut = 1043 | tension =  921 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (68344) AEYO_IA: PSRAM libre : 7245316 octets[0m
+[0;32mI (69064) AEYO: MQ-5 : brut = 1032 | tension =  912 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (71064) AEYO: MQ-5 : brut = 1469 | tension = 1285 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (71064) AEYO: FUITE DE GAZ DÉTECTÉE (1285 mV >= 1200 mV)[0m
+[0;32mI (71064) AEYO: Mode ACTIF : Light Sleep bloqué, mesure toutes les 500 ms[0m
+[0;32mI (71574) AEYO: MQ-5 : brut = 1692 | tension = 1477 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (71774) AEYO_NET: Télémétrie publiée : {"tension_mv":1477,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (72074) AEYO: MQ-5 : brut = 1618 | tension = 1413 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (72574) AEYO: MQ-5 : brut = 1629 | tension = 1422 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (73074) AEYO: MQ-5 : brut = 1631 | tension = 1424 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (73574) AEYO: MQ-5 : brut = 1611 | tension = 1407 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (74074) AEYO: MQ-5 : brut = 1591 | tension = 1391 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (74574) AEYO: MQ-5 : brut = 1567 | tension = 1369 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (75074) AEYO: MQ-5 : brut = 1555 | tension = 1359 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (75574) AEYO: MQ-5 : brut = 1543 | tension = 1349 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (76074) AEYO: MQ-5 : brut = 1527 | tension = 1336 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (76574) AEYO: MQ-5 : brut = 1508 | tension = 1319 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (76774) AEYO_NET: Télémétrie publiée : {"tension_mv":1319,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (77074) AEYO: MQ-5 : brut = 1487 | tension = 1300 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (77574) AEYO: MQ-5 : brut = 1465 | tension = 1282 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (78074) AEYO: MQ-5 : brut = 1447 | tension = 1267 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (78574) AEYO: MQ-5 : brut = 1432 | tension = 1253 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (79074) AEYO: MQ-5 : brut = 1415 | tension = 1239 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (79574) AEYO: MQ-5 : brut = 1398 | tension = 1224 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (80074) AEYO: MQ-5 : brut = 1383 | tension = 1213 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (80574) AEYO: MQ-5 : brut = 1323 | tension = 1160 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (80574) AEYO: Retour à la normale[0m
+[0;32mI (81074) AEYO: MQ-5 : brut = 1355 | tension = 1188 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (81574) AEYO: MQ-5 : brut = 1339 | tension = 1173 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (81774) AEYO_NET: Télémétrie publiée : {"tension_mv":1173,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (82074) AEYO: MQ-5 : brut = 1332 | tension = 1169 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (82574) AEYO: MQ-5 : brut = 1315 | tension = 1153 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (83074) AEYO: MQ-5 : brut = 1303 | tension = 1143 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (83574) AEYO: MQ-5 : brut = 1384 | tension = 1213 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (83574) AEYO: FUITE DE GAZ DÉTECTÉE (1213 mV >= 1200 mV)[0m
+[0;32mI (84074) AEYO: MQ-5 : brut = 1333 | tension = 1169 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (84074) AEYO: Retour à la normale[0m
+[0;32mI (84574) AEYO: MQ-5 : brut = 1324 | tension = 1160 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (85074) AEYO: MQ-5 : brut = 1319 | tension = 1157 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (85574) AEYO: MQ-5 : brut = 1293 | tension = 1134 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (86074) AEYO: MQ-5 : brut = 1369 | tension = 1199 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (86574) AEYO: MQ-5 : brut = 1703 | tension = 1487 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (86574) AEYO: FUITE DE GAZ DÉTECTÉE (1487 mV >= 1200 mV)[0m
+[0;32mI (86774) AEYO_NET: Télémétrie publiée : {"tension_mv":1487,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (87074) AEYO: MQ-5 : brut = 1711 | tension = 1494 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (87574) AEYO: MQ-5 : brut = 1719 | tension = 1500 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (87644) AEYO_NET: Image demandée par MQTT : stop.jpg[0m
+[0;32mI (87644) AEYO_IA: Demande MQTT mise en file : stop.jpg[0m
+[0;32mI (87644) AEYO_IA: Demande MQTT : analyse de /littlefs/stop.jpg[0m
+[0;32mI (87684) AEYO_IA: Image décodée : 250 x 270 pixels[0m
+[0;32mI (88074) AEYO: MQ-5 : brut = 1712 | tension = 1494 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (88574) AEYO: MQ-5 : brut = 1705 | tension = 1488 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (88674) AEYO_IA: Inférence terminée en 982 ms, 1 objet(s) détecté(s)[0m
+[0;32mI (88674) AEYO_IA:   classe = stop sign      (index 11) | confiance =  94.0 % | boîte = [41, 29, 215, 228][0m
+[0;32mI (88684) AEYO_IA: Classe retenue : stop sign (94.0 %)[0m
+[0;33mW (88684) AEYO_IA: Action : alarme acquittée, buzzer coupé (LED rouge maintenue)[0m
+[0;32mI (88694) AEYO_IA: PSRAM libre : 7242844 octets[0m
+[0;32mI (89074) AEYO: MQ-5 : brut = 1660 | tension = 1450 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (89074) AEYO: Alarme acquittée : buzzer coupé (LED rouge maintenue)[0m
+[0;32mI (89574) AEYO: MQ-5 : brut = 1689 | tension = 1474 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (90074) AEYO: MQ-5 : brut = 1672 | tension = 1460 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (90574) AEYO: MQ-5 : brut = 1654 | tension = 1445 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (91074) AEYO: MQ-5 : brut = 1642 | tension = 1434 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (91574) AEYO: MQ-5 : brut = 1630 | tension = 1424 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (91774) AEYO_NET: Télémétrie publiée : {"tension_mv":1424,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (92074) AEYO: MQ-5 : brut = 1612 | tension = 1409 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (92574) AEYO: MQ-5 : brut = 1587 | tension = 1386 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (93074) AEYO: MQ-5 : brut = 1574 | tension = 1377 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (93574) AEYO: MQ-5 : brut = 1565 | tension = 1369 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (94074) AEYO: MQ-5 : brut = 1547 | tension = 1352 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (94574) AEYO: MQ-5 : brut = 1527 | tension = 1336 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (95074) AEYO: MQ-5 : brut = 1513 | tension = 1323 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (95574) AEYO: MQ-5 : brut = 1508 | tension = 1319 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (96074) AEYO: MQ-5 : brut = 1508 | tension = 1319 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (96574) AEYO: MQ-5 : brut = 1487 | tension = 1300 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (96774) AEYO_NET: Télémétrie publiée : {"tension_mv":1300,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (97074) AEYO: MQ-5 : brut = 1481 | tension = 1295 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (97574) AEYO: MQ-5 : brut = 1428 | tension = 1251 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (98074) AEYO: MQ-5 : brut = 1453 | tension = 1272 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (98574) AEYO: MQ-5 : brut = 1450 | tension = 1268 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (99074) AEYO: MQ-5 : brut = 1427 | tension = 1249 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (99574) AEYO: MQ-5 : brut = 1419 | tension = 1242 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (100074) AEYO: MQ-5 : brut = 1403 | tension = 1229 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (100574) AEYO: MQ-5 : brut = 1407 | tension = 1232 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (101074) AEYO: MQ-5 : brut = 1401 | tension = 1228 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (101574) AEYO: MQ-5 : brut = 1391 | tension = 1219 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (101774) AEYO_NET: Télémétrie publiée : {"tension_mv":1219,"etat":"ALARME","seuil_mv":1200}[0m
+[0;32mI (102074) AEYO: MQ-5 : brut = 1357 | tension = 1189 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (102074) AEYO: Retour à la normale[0m
+[0;32mI (102574) AEYO: MQ-5 : brut = 1383 | tension = 1213 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (102574) AEYO: FUITE DE GAZ DÉTECTÉE (1213 mV >= 1200 mV)[0m
+[0;32mI (103074) AEYO: MQ-5 : brut = 1379 | tension = 1207 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (103574) AEYO: MQ-5 : brut = 1367 | tension = 1198 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (103574) AEYO: Retour à la normale[0m
+[0;32mI (104074) AEYO: MQ-5 : brut = 1379 | tension = 1207 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (104074) AEYO: FUITE DE GAZ DÉTECTÉE (1207 mV >= 1200 mV)[0m
+[0;32mI (104574) AEYO: MQ-5 : brut = 1328 | tension = 1163 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (104574) AEYO: Retour à la normale[0m
+[0;32mI (105074) AEYO: MQ-5 : brut = 1363 | tension = 1194 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (105574) AEYO: MQ-5 : brut = 1316 | tension = 1153 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (106074) AEYO: MQ-5 : brut = 1338 | tension = 1173 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (106574) AEYO: MQ-5 : brut = 1335 | tension = 1170 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (106774) AEYO_NET: Télémétrie publiée : {"tension_mv":1170,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (107074) AEYO: MQ-5 : brut = 1333 | tension = 1169 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (107574) AEYO: MQ-5 : brut = 1333 | tension = 1169 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (108074) AEYO: MQ-5 : brut = 1323 | tension = 1160 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (108574) AEYO: MQ-5 : brut = 1322 | tension = 1160 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (109074) AEYO: MQ-5 : brut = 1317 | tension = 1155 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (109574) AEYO: MQ-5 : brut = 1309 | tension = 1148 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (109754) AEYO_NET: Image demandée par MQTT : livre.jpg[0m
+[0;32mI (109764) AEYO_IA: Demande MQTT mise en file : livre.jpg[0m
+[0;32mI (109764) AEYO_IA: Demande MQTT : analyse de /littlefs/livre.jpg[0m
+[0;32mI (109784) AEYO_IA: Image décodée : 320 x 240 pixels[0m
+[0;32mI (110074) AEYO: MQ-5 : brut = 1271 | tension = 1115 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (110574) AEYO: MQ-5 : brut = 1252 | tension = 1100 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (110764) AEYO_IA: Inférence terminée en 977 ms, 0 objet(s) détecté(s)[0m
+[0;32mI (110764) AEYO_IA: Aucune classe d'action au-dessus de 70 % : pas d'action[0m
+[0;32mI (110774) AEYO_IA: PSRAM libre : 7245316 octets[0m
+[0;32mI (111074) AEYO: MQ-5 : brut = 1298 | tension = 1139 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (111574) AEYO: MQ-5 : brut = 1295 | tension = 1137 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (111774) AEYO_NET: Télémétrie publiée : {"tension_mv":1137,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (112074) AEYO: MQ-5 : brut = 1293 | tension = 1134 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (112574) AEYO: MQ-5 : brut = 1291 | tension = 1132 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (113074) AEYO: MQ-5 : brut = 1287 | tension = 1129 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (113574) AEYO: MQ-5 : brut = 1288 | tension = 1129 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (114074) AEYO: MQ-5 : brut = 1276 | tension = 1120 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (114574) AEYO: MQ-5 : brut = 1273 | tension = 1117 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (115074) AEYO: MQ-5 : brut = 1272 | tension = 1116 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (115574) AEYO: MQ-5 : brut = 1275 | tension = 1118 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (116074) AEYO: MQ-5 : brut = 1271 | tension = 1115 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (116574) AEYO: MQ-5 : brut = 1267 | tension = 1112 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (116774) AEYO_NET: Télémétrie publiée : {"tension_mv":1112,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (117074) AEYO: MQ-5 : brut = 1267 | tension = 1112 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (117574) AEYO: MQ-5 : brut = 1259 | tension = 1105 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (118074) AEYO: MQ-5 : brut = 1262 | tension = 1108 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (118574) AEYO: MQ-5 : brut = 1257 | tension = 1104 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (119074) AEYO: MQ-5 : brut = 1229 | tension = 1079 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (119574) AEYO: MQ-5 : brut = 1257 | tension = 1104 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (120074) AEYO: MQ-5 : brut = 1253 | tension = 1100 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (120574) AEYO: MQ-5 : brut = 1255 | tension = 1101 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (121074) AEYO: MQ-5 : brut = 1247 | tension = 1095 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (121074) AEYO: RAPPORT;uptime_s=120;actif_s=96;eco_s=24;eco_pct=20;passages_eco=1;mode=ACTIF[0m
+Time since boot up: 120257560 us
+Lock stats:
+Name            Type            Arg    Active    Total_count    Time(us)        Time(%) 
+wifi            APB_FREQ_MAX    0      0         1157           17196099        15 %
+aeyo_console    NO_LIGHT_SLEEP  0      0         0              0               0  %
+uart_driver     APB_FREQ_MAX    0      0         28620          604274          1  %
+aeyo_actif      NO_LIGHT_SLEEP  0      1         2              96072097        80 %
+usb_serial_jtag NO_LIGHT_SLEEP  0      1         1              120220568       100%
+rtos1           CPU_FREQ_MAX    0      0         12104          7538473         7  %
+rtos0           CPU_FREQ_MAX    0      1         15033          3817730         4  %
+
+Mode stats:
+Mode      CPU_freq    Time(us)    Time(%)   
+SLEEP     40 M        0           0 %
+APB_MIN   40 M        95204400    79%
+APB_MAX   80 M        14029406    11%
+CPU_MAX   240M        11046117    9 %
+
+Sleep stats:
+light_sleep_counts:0  light_sleep_reject_counts:0
+[0;32mI (121674) AEYO: MQ-5 : brut = 1244 | tension = 1092 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (121774) AEYO_NET: Télémétrie publiée : {"tension_mv":1092,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (122174) AEYO: MQ-5 : brut = 1244 | tension = 1092 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (122674) AEYO: MQ-5 : brut = 1239 | tension = 1088 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (122864) wifi:<ba-add>idx:1 (ifx:0, f8:3e:95:42:21:00), tid:6, ssn:5, winSize:64[0m
+[0;32mI (123174) AEYO: MQ-5 : brut = 1206 | tension = 1061 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (123674) AEYO: MQ-5 : brut = 1237 | tension = 1086 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (124174) AEYO: MQ-5 : brut = 1235 | tension = 1085 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (124674) AEYO: MQ-5 : brut = 1231 | tension = 1081 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (125174) AEYO: MQ-5 : brut = 1231 | tension = 1081 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (125674) AEYO: MQ-5 : brut = 1225 | tension = 1078 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (126174) AEYO: MQ-5 : brut = 1225 | tension = 1078 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (126674) AEYO: MQ-5 : brut = 1225 | tension = 1078 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (126774) AEYO_NET: Télémétrie publiée : {"tension_mv":1078,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (127174) AEYO: MQ-5 : brut = 1223 | tension = 1074 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (127674) AEYO: MQ-5 : brut = 1221 | tension = 1073 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (128174) AEYO: MQ-5 : brut = 1221 | tension = 1073 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (128674) AEYO: MQ-5 : brut = 1215 | tension = 1067 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (129174) AEYO: MQ-5 : brut = 1215 | tension = 1067 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (129674) AEYO: MQ-5 : brut = 1213 | tension = 1066 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (130174) AEYO: MQ-5 : brut = 1215 | tension = 1067 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (130674) AEYO: MQ-5 : brut = 1211 | tension = 1064 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (131174) AEYO: MQ-5 : brut = 1208 | tension = 1062 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (131674) AEYO: MQ-5 : brut = 1177 | tension = 1035 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (131774) AEYO_NET: Télémétrie publiée : {"tension_mv":1035,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (132174) AEYO: MQ-5 : brut = 1203 | tension = 1057 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (132674) AEYO: MQ-5 : brut = 1205 | tension = 1059 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (133174) AEYO: MQ-5 : brut = 1203 | tension = 1057 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (133674) AEYO: MQ-5 : brut = 1199 | tension = 1054 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (134174) AEYO: MQ-5 : brut = 1199 | tension = 1054 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (134174) AEYO: Mode ÉCO : Light Sleep autorisé, mesure toutes les 2000 ms[0m
+[0;32mI (136184) AEYO: MQ-5 : brut = 1192 | tension = 1048 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (136774) AEYO_NET: Télémétrie publiée : {"tension_mv":1048,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (138184) AEYO: MQ-5 : brut = 1183 | tension = 1039 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (140184) AEYO: MQ-5 : brut = 1179 | tension = 1037 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (141774) AEYO_NET: Télémétrie publiée : {"tension_mv":1037,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (142184) AEYO: MQ-5 : brut = 1170 | tension = 1029 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (144184) AEYO: MQ-5 : brut = 1162 | tension = 1022 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (146184) AEYO: MQ-5 : brut = 1158 | tension = 1018 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (146774) AEYO_NET: Télémétrie publiée : {"tension_mv":1018,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (148184) AEYO: MQ-5 : brut = 1151 | tension = 1013 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (150184) AEYO: MQ-5 : brut = 1145 | tension = 1008 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (151774) AEYO_NET: Télémétrie publiée : {"tension_mv":1008,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (152184) AEYO: MQ-5 : brut = 1131 | tension =  996 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (154184) AEYO: MQ-5 : brut = 1133 | tension =  998 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (156184) AEYO: MQ-5 : brut = 1129 | tension =  994 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (156774) AEYO_NET: Télémétrie publiée : {"tension_mv":994,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (158184) AEYO: MQ-5 : brut = 1124 | tension =  990 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (160184) AEYO: MQ-5 : brut = 1113 | tension =  981 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (161774) AEYO_NET: Télémétrie publiée : {"tension_mv":981,"etat":"NORMAL","seuil_mv":1200}[0m
+[0;32mI (162184) AEYO: MQ-5 : brut = 1096 | tension =  966 mV | seuil = 1200 mV | état = NORMAL[0m

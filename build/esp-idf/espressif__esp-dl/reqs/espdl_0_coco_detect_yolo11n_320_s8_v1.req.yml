@@ -1,0 +1,54 @@
+spec_version: "0.1"
+targets:
+  esp32s3:
+    modules:
+      Add:
+        register: true
+        kernels: []
+      Concat:
+        register: true
+        kernels: []
+      Conv:
+        register: true
+        kernels:
+          - dl_tie728_s8_conv_1x1
+          - dl_tie728_s8_conv_3x3_pad
+          - dl_tie728_s8_conv_3x3_pad_unaligned
+          - dl_tie728_s8_dwconv_3x3_pad
+      MatMul:
+        register: true
+        kernels:
+          - dl_tie728_s8_conv_1x1_unaligned
+      MaxPool:
+        register: true
+        kernels: []
+      Mul:
+        register: true
+        kernels: []
+      QuantizeLinear:
+        register: true
+        kernels: []
+      RequantizeLinear:
+        register: true
+        kernels: []
+      Reshape:
+        register: true
+        kernels: []
+      Resize:
+        register: true
+        kernels: []
+      Slice:
+        register: true
+        kernels: []
+      Softmax:
+        register: true
+        kernels: []
+      Split:
+        register: true
+        kernels: []
+      Swish:
+        register: true
+        kernels: []
+      Transpose:
+        register: true
+        kernels: []

@@ -5,7 +5,39 @@
 # Cible
 CONFIG_IDF_TARGET="esp32s3"
 
-# Gestion d'énergie : DFS + Light Sleep automatique
+# ---------- Flash et partitions (module 8 Mo de flash) ----------
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# ---------- PSRAM 8 Mo octale (module N8R8 / N16R8) ----------
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+
+# ---------- CPU et cache (réglages de l'exemple officiel yolo11_detect) ----------
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP is not set
+
+# Chien de garde : l'inférence occupe le cœur 1 environ 1 s
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10
+
+# ---------- Modèle YOLO11n (composant espressif/coco_detect) ----------
+# Version 320x320 (environ 1 s sur l'S3 au lieu de 4 s pour la 640x640),
+# stockée dans la partition "coco_det"
+# CONFIG_FLASH_COCO_DETECT_YOLO11N_S8_V1 is not set
+CONFIG_FLASH_COCO_DETECT_YOLO11N_320_S8_V1=y
+CONFIG_COCO_DETECT_YOLO11N_320_S8_V1=y
+CONFIG_COCO_DETECT_MODEL_IN_FLASH_PARTITION=y
+# Ne compile que les opérateurs ESP-DL utilisés par le modèle (binaire plus petit)
+CONFIG_ESPDL_COMPILE_STRIP=y
+
+# ---------- Gestion d'énergie : DFS + Light Sleep automatique ----------
 CONFIG_PM_ENABLE=y
 CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
 CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP=3
@@ -16,5 +48,4 @@ CONFIG_PM_PROFILING=y
 
 # Si la console passe par le port USB natif (USB Serial/JTAG) : pas de Light
 # Sleep tant que le câble USB est branché à un PC, sinon le moniteur se coupe.
-# Sans câble de données (alimentation seule), la carte dort normalement.
 CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y

@@ -77,6 +77,8 @@
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_timer/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_ringbuf/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_psram/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_psram/device/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_psram/xip_impl/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_uart/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_gptimer/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/app_trace/cmake_install.cmake",
@@ -170,9 +172,14 @@
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/rt/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/spiffs/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/ulp/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__dl_fft/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp_new_jpeg/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp-dl/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__coco_detect/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_utils/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_outbox/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/joltwallet__littlefs/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/main/cmake_install.cmake"
 	],
 	"Parallel" : false

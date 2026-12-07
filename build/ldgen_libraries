@@ -47,6 +47,7 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/nvs_sec_provider/libnvs_se
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/mbedtls/libmbedtls.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_security/libesp_security.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_dma/libesp_driver_dma.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_psram/libesp_psram.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hw_support/libesp_hw_support.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_usb/libesp_hal_usb.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_pmu/libesp_hal_pmu.a
@@ -57,7 +58,6 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_mm/libesp_mm.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/efuse/libefuse.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_pm/libesp_pm.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_ringbuf/libesp_ringbuf.a
-C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_psram/libesp_psram.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/vfs/libvfs.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_usb_serial_jtag/libesp_driver_usb_serial_jtag.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_gdbstub/libesp_gdbstub.a
@@ -206,9 +206,19 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_sdspi/libesp_dr
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/perfmon/libperfmon.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/rt/librt.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/spiffs/libspiffs.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__dl_fft/libespressif__dl_fft.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/managed_components/espressif__esp_new_jpeg/lib/esp32s3/libesp_new_jpeg.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp-dl/libespressif__esp-dl.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__dl_fft/libespressif__dl_fft.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/managed_components/espressif__esp-dl/fbs_loader/lib/esp32s3/libfbs_model.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__coco_detect/libespressif__coco_detect.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp-dl/libespressif__esp-dl.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/libespressif__mqtt.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_utils/libmqtt_utils_lib.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_outbox/libmqtt_outbox_lib.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/joltwallet__littlefs/libjoltwallet__littlefs.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/main/libmain.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_ledc/libesp_driver_ledc.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__coco_detect/libespressif__coco_detect.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/libespressif__mqtt.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/joltwallet__littlefs/libjoltwallet__littlefs.a

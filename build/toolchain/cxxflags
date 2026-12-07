@@ -2,6 +2,7 @@
 -fno-builtin-memcpy
 -fno-builtin-memset
 -fno-builtin-bzero
+-mdisable-hardware-atomics
 "-specs=C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/specs/picolibc.specs"
 -D__PICOLIBC_ERRNO_FUNCTION=__errno
 -fno-rtti

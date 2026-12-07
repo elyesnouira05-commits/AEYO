@@ -7,6 +7,12 @@
  *   - aeyo/config/set (abonnement)
  *       message contenant un nombre, par ex. "1500" ou {"seuil_mv":1500}
  *       -> appel de sauvegarder_seuil(1500)
+ *   - aeyo/image/run  (abonnement)
+ *       nom d'un fichier image de LittleFS, par ex. "test.jpg"
+ *       -> envoyé dans la file d'attente de la tâche YOLO
+ *   - aeyo/history    (publication, à la demande de l'IA)
+ *       {"nb":10,"mesures":[{"t_s":12,"tension_mv":845,"etat":"NORMAL"},...]}
+ *   - aeyo/image/result (publication par yolo_service.cpp après chaque analyse)
  *
  * Énergie : le Wi-Fi est en modem-sleep (WIFI_PS_MIN_MODEM). La radio se coupe
  * entre deux beacons du point d'accès ; avec le Light Sleep automatique, la
@@ -31,6 +37,7 @@
 #include "esp_wifi.h"
 #include "mqtt_client.h"
 #include "wifi_mqtt.h"
+#include "yolo_service.h"
 
 static const char *TAG = "AEYO_NET";
 
@@ -44,6 +51,8 @@ static const char *TAG = "AEYO_NET";
 #define MQTT_BROKER_URI      "mqtt://" MQTT_BROKER_IP ":" MQTT_BROKER_PORT
 #define TOPIC_TELEMETRIE     "aeyo/telemetry"
 #define TOPIC_CONFIG_SET     "aeyo/config/set"
+#define TOPIC_IMAGE_RUN      "aeyo/image/run"
+#define TOPIC_HISTORIQUE     "aeyo/history"
 #define PERIODE_TELEMETRIE_MS 5000                /* une publication toutes les 5 s */
 
 /* ---------- Tâche de communication ---------- */
@@ -154,6 +163,39 @@ static void traiter_config(const char *data, int len)
 }
 
 /* -------------------------------------------------------------------------- */
+/* Traitement d'un message reçu sur aeyo/image/run                             */
+/* -------------------------------------------------------------------------- */
+static void traiter_image_run(const char *data, int len)
+{
+    /* Copie terminée par '\0', sans les espaces ni retours à la ligne
+     * éventuels en début et en fin de message */
+    char nom[YOLO_NOM_FICHIER_MAX];
+    while (len > 0 && isspace((unsigned char)data[0])) {
+        data++;
+        len--;
+    }
+    while (len > 0 && isspace((unsigned char)data[len - 1])) {
+        len--;
+    }
+    if (len <= 0 || len >= (int)sizeof(nom)) {
+        ESP_LOGW(TAG, "Nom d'image ignoré (taille %d)", len);
+        return;
+    }
+    memcpy(nom, data, len);
+    nom[len] = '\0';
+
+    ESP_LOGI(TAG, "Image demandée par MQTT : %s", nom);
+    yolo_service_demander(nom, "MQTT");
+}
+
+/* Compare le topic d'un événement MQTT (non terminé par '\0') à un texte */
+static bool topic_egal(esp_mqtt_event_handle_t evt, const char *topic)
+{
+    return evt->topic_len == (int)strlen(topic) &&
+           strncmp(evt->topic, topic, evt->topic_len) == 0;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Gestionnaire des événements MQTT                                            */
 /* -------------------------------------------------------------------------- */
 static void mqtt_evenement(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -162,10 +204,11 @@ static void mqtt_evenement(void *arg, esp_event_base_t base, int32_t id, void *d
 
     switch ((esp_mqtt_event_id_t)id) {
     case MQTT_EVENT_CONNECTED:
-        /* Connecté au broker : (ré)abonnement au topic de configuration */
+        /* Connecté au broker : (ré)abonnement aux topics de commande */
         s_mqtt_connecte = true;
         ESP_LOGI(TAG, "MQTT connecté à %s", MQTT_BROKER_URI);
         esp_mqtt_client_subscribe_single(s_mqtt, TOPIC_CONFIG_SET, 1);
+        esp_mqtt_client_subscribe_single(s_mqtt, TOPIC_IMAGE_RUN, 1);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -175,11 +218,14 @@ static void mqtt_evenement(void *arg, esp_event_base_t base, int32_t id, void *d
         break;
 
     case MQTT_EVENT_DATA:
-        /* On ne traite que les messages complets du topic de configuration */
-        if (evt->topic_len == (int)strlen(TOPIC_CONFIG_SET) &&
-            strncmp(evt->topic, TOPIC_CONFIG_SET, evt->topic_len) == 0 &&
-            evt->data_len == evt->total_data_len) {
+        /* On ne traite que les messages complets (pas découpés en morceaux) */
+        if (evt->data_len != evt->total_data_len) {
+            break;
+        }
+        if (topic_egal(evt, TOPIC_CONFIG_SET)) {
             traiter_config(evt->data, evt->data_len);
+        } else if (topic_egal(evt, TOPIC_IMAGE_RUN)) {
+            traiter_image_run(evt->data, evt->data_len);
         }
         break;
 
@@ -228,6 +274,43 @@ static void publier_telemetrie(void)
     } else {
         ESP_LOGI(TAG, "Télémétrie publiée : %s", json);
     }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Publication d'un message quelconque (utilisée aussi par yolo_service.cpp)   */
+/* -------------------------------------------------------------------------- */
+bool wifi_mqtt_publier(const char *topic, const char *message)
+{
+    if (s_mqtt == NULL || !s_mqtt_connecte) {
+        return false;
+    }
+    /* esp_mqtt_client_publish est utilisable depuis n'importe quelle tâche */
+    return esp_mqtt_client_publish(s_mqtt, topic, message, 0, 0, 0) >= 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Publication des 10 dernières mesures sur aeyo/history                       */
+/* -------------------------------------------------------------------------- */
+bool wifi_mqtt_publier_historique(void)
+{
+    aeyo_mesure_t hist[AEYO_HISTORIQUE_TAILLE];
+    int nb = aeyo_lire_historique(hist, AEYO_HISTORIQUE_TAILLE);
+
+    /* Construction du JSON, de la plus ancienne à la plus récente mesure */
+    char json[768];
+    int pos = snprintf(json, sizeof(json), "{\"nb\":%d,\"mesures\":[", nb);
+    for (int i = 0; i < nb && pos < (int)sizeof(json); i++) {
+        pos += snprintf(json + pos, sizeof(json) - pos,
+                        "%s{\"t_s\":%lu,\"tension_mv\":%d,\"etat\":\"%s\"}",
+                        (i > 0) ? "," : "", (unsigned long)hist[i].horodatage_s,
+                        hist[i].tension_mv, hist[i].alarme ? "ALARME" : "NORMAL");
+    }
+    if (pos < (int)sizeof(json)) {
+        snprintf(json + pos, sizeof(json) - pos, "]}");
+    }
+
+    ESP_LOGI(TAG, "Historique : %s", json);
+    return wifi_mqtt_publier(TOPIC_HISTORIQUE, json);
 }
 
 /* -------------------------------------------------------------------------- */

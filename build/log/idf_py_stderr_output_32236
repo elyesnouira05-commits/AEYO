@@ -1,0 +1,29 @@
+Command: C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:\Users\elyes\Desktop\.espressif\v6.1.1\esp-idf\tools/idf_monitor.py -p COM5 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\aeyo.elf C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\bootloader\bootloader.elf -m 'C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe' 'C:\Users\elyes\Desktop\.espressif\v6.1.1\esp-idf\tools\idf.py' '-p' 'COM5' --force-color
+--- WARNING: GDB cannot open serial ports accessed as COMx
+--- NOTE: Using \\.\COM5 instead...
+--- esp-idf-monitor 1.11.0 on \\.\COM5 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+--- 0x40386f24: xPortInIsrContext at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:464
+--- 0x403c8700: _stext at ??:?
+--- 0x403c8920: call_start_cpu0 at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+--- 0x42000020: _stext at ??:?
+--- 0x42133ad5: phy_track_pll_init at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_phy/src/phy_common.c:170
+--- 0x4038696f: _esp_error_check_failed at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_system/esp_err.c:38
+--- 0x403869ad: panic_abort at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_system/panic.c:500
+--- 0x40386979: esp_system_abort at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_system/port/esp_system_chip.c:87
+--- 0x40384df2: abort at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_libc/src/abort.c:38
+--- 0x4038696f: _esp_error_check_failed at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_system/esp_err.c:38
+--- 0x42133ad5: phy_track_pll_init at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_phy/src/phy_common.c:170
+--- 0x421339ba: esp_phy_enable at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_phy/src/phy_init.c:354
+--- 0x42175f49: esp_phy_enable_wrapper at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_wifi/esp32s3/esp_adapter.c:625
+--- 0x4003ad27: wifi_rf_phy_enable in ROM
+--- 0x4038cc91: pm_dream at ??:?
+--- 0x4038d7ba: pm_tbtt_process at ??:?
+--- 0x4003d021: pm_on_tbtt in ROM
+--- 0x4038b70d: ppTask at ??:?
+--- 0x40386b68: esp_restart_noos at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/esp_system/port/soc/esp32s3/system_internal.c:171
+--- 0x403c8700: _stext at ??:?
+--- 0x403c8920: call_start_cpu0 at C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+--- 0x42000020: _stext at ??:?
+--- ERROR: ClearCommError failed (PermissionError(13, 'The device does not recognize the command.', None, 22))
+--- Waiting for the device to reconnect....................................................................................................................................................................................................................................................................................................................................................................................................................

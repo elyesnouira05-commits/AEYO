@@ -47,6 +47,7 @@ $<TARGET_FILE:__idf_nvs_sec_provider>
 $<TARGET_FILE:idf::mbedtls>
 $<TARGET_FILE:idf::esp_security>
 $<TARGET_FILE:idf::esp_driver_dma>
+$<TARGET_FILE:__idf_esp_psram>
 $<TARGET_FILE:idf::esp_hw_support>
 $<TARGET_FILE:__idf_esp_hal_usb>
 $<TARGET_FILE:__idf_esp_hal_pmu>
@@ -57,7 +58,6 @@ $<TARGET_FILE:idf::esp_mm>
 $<TARGET_FILE:idf::efuse>
 $<TARGET_FILE:idf::esp_pm>
 $<TARGET_FILE:__idf_esp_ringbuf>
-$<TARGET_FILE:__idf_esp_psram>
 $<TARGET_FILE:idf::vfs>
 $<TARGET_FILE:__idf_esp_driver_usb_serial_jtag>
 $<TARGET_FILE:__idf_esp_gdbstub>
@@ -206,9 +206,19 @@ $<TARGET_FILE:__idf_esp_driver_sdspi>
 $<TARGET_FILE:idf::perfmon>
 $<TARGET_FILE:idf::rt>
 $<TARGET_FILE:idf::spiffs>
+$<TARGET_FILE:idf::espressif__dl_fft>
+$<TARGET_FILE:esp_new_jpeg>
+$<TARGET_FILE:idf::espressif__esp-dl>
+$<TARGET_FILE:__idf_espressif__dl_fft>
+$<TARGET_FILE:fbs_model>
+$<TARGET_FILE:idf::espressif__coco_detect>
+$<TARGET_FILE:__idf_espressif__esp-dl>
 $<TARGET_FILE:idf::espressif__mqtt>
 $<TARGET_FILE:idf::mqtt::utils>
 $<TARGET_FILE:idf::mqtt::outbox>
+$<TARGET_FILE:idf::joltwallet__littlefs>
 $<TARGET_FILE:idf::main>
 $<TARGET_FILE:__idf_esp_driver_ledc>
+$<TARGET_FILE:__idf_espressif__coco_detect>
 $<TARGET_FILE:__idf_espressif__mqtt>
+$<TARGET_FILE:__idf_joltwallet__littlefs>

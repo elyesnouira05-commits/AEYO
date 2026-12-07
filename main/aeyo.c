@@ -34,13 +34,30 @@
  *   - nécessite CONFIG_PM_ENABLE et CONFIG_FREERTOS_USE_TICKLESS_IDLE
  *     (voir sdkconfig.defaults)
  *
+ * Intelligence artificielle (yolo_service.cpp, tâche FreeRTOS sur le cœur 1) :
+ *   - YOLO11n (ESP-DL) sur une image de LittleFS choisie par l'utilisateur
+ *   - le nom du fichier arrive par MQTT ("aeyo/image/run") ou par le moniteur
+ *     série (tâche "serie" ci-dessous), puis passe par une file FreeRTOS
+ *   - actions : "stop sign" -> acquittement (buzzer coupé),
+ *               "scissors"  -> auto-test des LED,
+ *               "book"      -> 10 dernières mesures publiées sur aeyo/history
+ *
+ * Historique : tableau circulaire des 10 dernières mesures (protégé par mutex)
+ *
+ * Moniteur série : taper un nom de fichier (ex. "test.jpg") puis Entrée, ou
+ * "ls" pour lister les images. Fonctionne avec la console sur UART0 (puce
+ * USB-UART CP210x/CH340) ou sur le port USB natif (USB Serial/JTAG).
+ *
  * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h,
- *                  nvs_flash.h + nvs.h, freertos/semphr.h, esp_pm.h, esp_timer.h
+ *                  nvs_flash.h + nvs.h, freertos/semphr.h, esp_pm.h, esp_timer.h,
+ *                  driver/uart.h + uart_vfs.h + uart_wakeup.h ou
+ *                  driver/usb_serial_jtag.h + usb_serial_jtag_vfs.h (selon la console)
  */
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -56,7 +73,17 @@
 #include "nvs.h"
 #include "esp_pm.h"
 #include "esp_timer.h"
+#include "esp_sleep.h"
+#if CONFIG_ESP_CONSOLE_UART
+#include "driver/uart.h"
+#include "driver/uart_vfs.h"
+#include "driver/uart_wakeup.h"
+#elif CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+#include "driver/usb_serial_jtag.h"
+#include "driver/usb_serial_jtag_vfs.h"
+#endif
 #include "wifi_mqtt.h"
+#include "yolo_service.h"
 
 static const char *TAG = "AEYO";
 
@@ -87,6 +114,15 @@ static const char *TAG = "AEYO";
 #define CPU_FREQ_MIN_MHZ     40                   /* fréquence mini (quartz 40 MHz) */
 #define RAPPORT_PERIODE_MS   60000                /* rapport d'énergie toutes les 60 s */
 
+/* ---------- Moniteur série ---------- */
+#define SERIE_LIGNE_MAX      64                   /* longueur max d'une commande tapée */
+#define SERIE_TACHE_PILE     4096                 /* pile de la tâche série (octets) */
+#define SERIE_TACHE_PRIORITE 2                    /* réactive à la frappe, ne calcule rien */
+#define SERIE_CONSOLE_ACTIVE_MS 60000             /* UART : Light Sleep bloqué 60 s après une frappe */
+
+/* ---------- Auto-test des LED ---------- */
+#define AUTO_TEST_DEMI_PERIODE_MS 300             /* 300 ms allumées, 300 ms éteintes */
+
 /* ---------- Buzzer (LEDC / PWM) ---------- */
 #define BUZZER_LEDC_MODE     LEDC_LOW_SPEED_MODE  /* seul mode disponible sur l'S3 */
 #define BUZZER_LEDC_TIMER    LEDC_TIMER_0
@@ -116,6 +152,14 @@ static int  s_derniere_tension_mv = 0;
 static bool s_derniere_alarme = false;
 static bool s_mesure_valide = false;
 
+/* Historique circulaire des dernières mesures (protégé par le même mutex) */
+static aeyo_mesure_t s_historique[AEYO_HISTORIQUE_TAILLE];
+static int s_hist_prochain = 0;                  /* case où écrire la prochaine mesure */
+static int s_hist_nb = 0;                        /* nombre de cases remplies (max 10) */
+
+/* Acquittement de l'alarme par l'IA : buzzer coupé jusqu'à la fin de l'alarme */
+static bool s_alarme_acquittee = false;
+
 /* ---------- État de la gestion d'énergie (utilisé par la boucle principale) ---------- */
 #if CONFIG_PM_ENABLE
 static esp_pm_lock_handle_t s_verrou_actif = NULL; /* empêche le Light Sleep en mode ACTIF */
@@ -143,6 +187,61 @@ static void mesure_publier(int tension_mv, bool alarme)
     s_derniere_tension_mv = tension_mv;
     s_derniere_alarme = alarme;
     s_mesure_valide = true;
+
+    /* Ajout dans l'historique circulaire : la plus ancienne mesure est
+     * écrasée quand les 10 cases sont pleines */
+    s_historique[s_hist_prochain].horodatage_s = (uint32_t)(esp_timer_get_time() / 1000000);
+    s_historique[s_hist_prochain].tension_mv = tension_mv;
+    s_historique[s_hist_prochain].alarme = alarme;
+    s_hist_prochain = (s_hist_prochain + 1) % AEYO_HISTORIQUE_TAILLE;
+    if (s_hist_nb < AEYO_HISTORIQUE_TAILLE) {
+        s_hist_nb++;
+    }
+    xSemaphoreGive(s_mutex_donnees);
+}
+
+/* Fonction publique (déclarée dans wifi_mqtt.h) : copie de l'historique,
+ * de la plus ancienne à la plus récente mesure */
+int aeyo_lire_historique(aeyo_mesure_t *out, int max)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    int nb = (s_hist_nb < max) ? s_hist_nb : max;
+    /* Indice de la plus ancienne des "nb" mesures à copier */
+    int debut = (s_hist_prochain - nb + AEYO_HISTORIQUE_TAILLE) % AEYO_HISTORIQUE_TAILLE;
+    for (int i = 0; i < nb; i++) {
+        out[i] = s_historique[(debut + i) % AEYO_HISTORIQUE_TAILLE];
+    }
+    xSemaphoreGive(s_mutex_donnees);
+    return nb;
+}
+
+/* Fonction publique : acquittement demandé par l'IA ("stop sign") */
+bool aeyo_acquitter_alarme(void)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    bool alarme_en_cours = s_mesure_valide && s_derniere_alarme;
+    if (alarme_en_cours) {
+        /* La boucle principale coupera le buzzer à sa prochaine mesure */
+        s_alarme_acquittee = true;
+    }
+    xSemaphoreGive(s_mutex_donnees);
+    return alarme_en_cours;
+}
+
+/* Lecture protégée de l'indicateur d'acquittement */
+static bool alarme_acquittee_lire(void)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    bool acquittee = s_alarme_acquittee;
+    xSemaphoreGive(s_mutex_donnees);
+    return acquittee;
+}
+
+/* Remise à zéro de l'acquittement (nouvelle alarme ou retour à la normale) */
+static void alarme_acquittee_effacer(void)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    s_alarme_acquittee = false;
     xSemaphoreGive(s_mutex_donnees);
 }
 
@@ -483,6 +582,162 @@ static void appliquer_etat(bool alarme)
 }
 
 /* -------------------------------------------------------------------------- */
+/* Auto-test des LED (action IA "scissors") : appelée depuis la tâche IA       */
+/* -------------------------------------------------------------------------- */
+void aeyo_auto_test_leds(int nb)
+{
+    for (int i = 0; i < nb; i++) {
+        gpio_set_level(PIN_LED_ROUGE, 1);
+        gpio_set_level(PIN_LED_VERTE, 1);
+        vTaskDelay(pdMS_TO_TICKS(AUTO_TEST_DEMI_PERIODE_MS));
+        gpio_set_level(PIN_LED_ROUGE, 0);
+        gpio_set_level(PIN_LED_VERTE, 0);
+        vTaskDelay(pdMS_TO_TICKS(AUTO_TEST_DEMI_PERIODE_MS));
+    }
+
+    /* Remise des LED dans l'état réel (une alarme a pu commencer pendant le
+     * test ; le buzzer, lui, n'est jamais touché par l'auto-test) */
+    aeyo_donnees_t d;
+    bool alarme = aeyo_lire_donnees(&d) && d.alarme;
+    gpio_set_level(PIN_LED_ROUGE, alarme ? 1 : 0);
+    gpio_set_level(PIN_LED_VERTE, alarme ? 0 : 1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Moniteur série : initialisation de la lecture (UART0 ou USB Serial/JTAG)    */
+/* -------------------------------------------------------------------------- */
+#if CONFIG_ESP_CONSOLE_UART && CONFIG_PM_ENABLE
+static esp_pm_lock_handle_t s_verrou_console = NULL; /* console UART "réveillée" */
+static esp_timer_handle_t s_timer_console = NULL;    /* relâche le verrou après 60 s */
+static bool s_console_active = false;
+
+/* Fin de la fenêtre de saisie : le Light Sleep est de nouveau permis */
+static void console_expiration(void *arg)
+{
+    if (s_console_active) {
+        s_console_active = false;
+        esp_pm_lock_release(s_verrou_console);
+    }
+}
+
+/* Appelée à chaque caractère reçu : garde la puce éveillée pendant 60 s */
+static void console_garder_eveillee(void)
+{
+    if (!s_console_active) {
+        s_console_active = true;
+        esp_pm_lock_acquire(s_verrou_console);
+        ESP_LOGI(TAG, "Console série active pendant %d s", SERIE_CONSOLE_ACTIVE_MS / 1000);
+    }
+    esp_timer_stop(s_timer_console);
+    esp_timer_start_once(s_timer_console, (uint64_t)SERIE_CONSOLE_ACTIVE_MS * 1000);
+}
+#endif
+
+static bool serie_init(void)
+{
+#if CONFIG_ESP_CONSOLE_UART
+    /* Console sur UART0 (port "UART"/"COM" de la carte, puce CP210x ou CH340) :
+     * installation du pilote pour pouvoir lire les caractères reçus */
+    ESP_ERROR_CHECK(uart_driver_install(CONFIG_ESP_CONSOLE_UART_NUM, 256, 0, 0, NULL, 0));
+    uart_vfs_dev_use_driver(CONFIG_ESP_CONSOLE_UART_NUM);
+
+#if CONFIG_PM_ENABLE
+    /* En Light Sleep, l'UART ne reçoit rien : on autorise le réveil par
+     * l'UART (quelques fronts sur RX), puis on garde la puce éveillée 60 s
+     * pour que l'utilisateur puisse taper sa commande */
+    uart_wakeup_cfg_t reveil = {};
+    reveil.wakeup_mode = UART_WK_MODE_ACTIVE_THRESH;
+    reveil.rx_edge_threshold = 3;
+    ESP_ERROR_CHECK(uart_wakeup_setup(CONFIG_ESP_CONSOLE_UART_NUM, &reveil));
+    ESP_ERROR_CHECK(esp_sleep_enable_uart_wakeup(CONFIG_ESP_CONSOLE_UART_NUM));
+
+    ESP_ERROR_CHECK(esp_pm_lock_create(ESP_PM_NO_LIGHT_SLEEP, 0, "aeyo_console", &s_verrou_console));
+    const esp_timer_create_args_t args = {
+        .callback = console_expiration,
+        .name = "console",
+    };
+    ESP_ERROR_CHECK(esp_timer_create(&args, &s_timer_console));
+#endif
+    ESP_LOGI(TAG, "Moniteur série : console sur UART%d", CONFIG_ESP_CONSOLE_UART_NUM);
+    return true;
+
+#elif CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+    /* Console sur le port USB natif (USB Serial/JTAG) : installation du pilote
+     * et passage de la console dessus (sinon les logs peuvent se mélanger) */
+    usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&cfg));
+    usb_serial_jtag_vfs_use_driver();
+    ESP_LOGI(TAG, "Moniteur série : console sur USB Serial/JTAG");
+    return true;
+
+#else
+    ESP_LOGW(TAG, "Moniteur série : console ni UART ni USB Serial/JTAG, saisie désactivée");
+    return false;
+#endif
+}
+
+/* Lit un caractère (bloquant). Renvoie false en cas d'erreur. */
+static bool serie_lire_caractere(char *c)
+{
+#if CONFIG_ESP_CONSOLE_UART
+    return uart_read_bytes(CONFIG_ESP_CONSOLE_UART_NUM, c, 1, portMAX_DELAY) == 1;
+#elif CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+    return usb_serial_jtag_read_bytes(c, 1, portMAX_DELAY) == 1;
+#else
+    (void)c;
+    return false;
+#endif
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tâche série : lit une ligne tapée dans le moniteur, puis l'exécute          */
+/*   "ls"        -> liste des fichiers de /littlefs                            */
+/*   "<fichier>" -> analyse IA de /littlefs/<fichier>                          */
+/* -------------------------------------------------------------------------- */
+static void tache_serie(void *arg)
+{
+    char ligne[SERIE_LIGNE_MAX];
+    int len = 0;
+
+    ESP_LOGI(TAG, "Moniteur série : tape un nom d'image (ex. test.jpg) puis Entrée, ou \"ls\"");
+
+    while (1) {
+        char c;
+        if (!serie_lire_caractere(&c)) {
+            continue;
+        }
+
+#if CONFIG_ESP_CONSOLE_UART && CONFIG_PM_ENABLE
+        console_garder_eveillee();
+#endif
+
+        if (c == '\r' || c == '\n') {
+            /* Fin de ligne : on ignore les lignes vides (et le '\n' qui suit '\r') */
+            if (len == 0) {
+                continue;
+            }
+            ligne[len] = '\0';
+            len = 0;
+
+            ESP_LOGI(TAG, "Commande série : %s", ligne);
+            if (strcmp(ligne, "ls") == 0) {
+                yolo_service_lister_images();
+            } else {
+                yolo_service_demander(ligne, "SERIE");
+            }
+        } else if (c == '\b' || c == 0x7f) {
+            /* Retour arrière */
+            if (len > 0) {
+                len--;
+            }
+        } else if (c >= 0x20 && c < 0x7f && len < SERIE_LIGNE_MAX - 1) {
+            /* Caractère imprimable ajouté à la ligne (les autres sont ignorés) */
+            ligne[len++] = c;
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Point d'entrée                                                              */
 /* -------------------------------------------------------------------------- */
 void app_main(void)
@@ -504,15 +759,29 @@ void app_main(void)
     /* DFS + Light Sleep automatique (démarre en mode ACTIF) */
     energie_init();
 
+    /* IA YOLO11n dans une tâche séparée, sur le cœur 1 : l'inférence (environ
+     * 1 s) ne retarde jamais la détection de gaz, qui tourne sur le cœur 0.
+     * Démarrée en premier pour que sa file d'attente existe avant que MQTT ou
+     * le moniteur série ne lui envoient des noms de fichiers. */
+    yolo_service_demarrer();
+
     /* Communication Wi-Fi + MQTT dans une tâche séparée : la boucle de
      * détection ci-dessous tourne même sans réseau */
     wifi_mqtt_demarrer();
+
+    /* Lecture du moniteur série dans sa propre tâche (bloquée en attente de
+     * caractères : elle ne consomme rien quand personne ne tape) */
+    if (serie_init()) {
+        xTaskCreatePinnedToCore(tache_serie, "serie", SERIE_TACHE_PILE, NULL,
+                                SERIE_TACHE_PRIORITE, NULL, 0);
+    }
 
     /* Remarque : le MQ-5 a besoin d'un temps de chauffe (quelques minutes)
      * avant que ses mesures soient fiables. */
 
     bool alarme_precedente = false;
     bool premier_passage = true;
+    bool buzzer_coupe = false;   /* true quand l'alarme en cours a été acquittée */
 
     /* Le démarrage compte comme une "alarme" : 30 s en mode ACTIF au début */
     int64_t derniere_alarme_us = esp_timer_get_time();
@@ -533,8 +802,12 @@ void app_main(void)
             ESP_LOGI(TAG, "MQ-5 : brut = %4d | tension = %4d mV | seuil = %ld mV | état = %s",
                      raw, mv, (long)seuil, alarme ? "ALARME" : "NORMAL");
 
-            /* On ne met à jour les sorties que si l'état change */
+            /* On ne met à jour les sorties que si l'état change. Chaque
+             * changement d'état annule un éventuel acquittement précédent :
+             * une nouvelle alarme fait de nouveau sonner le buzzer. */
             if (premier_passage || alarme != alarme_precedente) {
+                alarme_acquittee_effacer();
+                buzzer_coupe = false;
                 appliquer_etat(alarme);
                 if (alarme) {
                     ESP_LOGW(TAG, "FUITE DE GAZ DÉTECTÉE (%d mV >= %ld mV)", mv, (long)seuil);
@@ -543,6 +816,13 @@ void app_main(void)
                 }
                 alarme_precedente = alarme;
                 premier_passage = false;
+            }
+
+            /* Acquittement demandé par l'IA : buzzer coupé, LED rouge maintenue */
+            if (alarme && !buzzer_coupe && alarme_acquittee_lire()) {
+                buzzer_set(BUZZER_DUTY_MUET);
+                buzzer_coupe = true;
+                ESP_LOGW(TAG, "Alarme acquittée : buzzer coupé (LED rouge maintenue)");
             }
 
             /* Choix du mode d'énergie : ACTIF pendant une alarme et 30 s après */
