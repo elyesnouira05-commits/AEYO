@@ -17,14 +17,20 @@
  *   - lue au démarrage, créée avec la valeur par défaut si elle n'existe pas
  *   - modifiable via sauvegarder_seuil() (écriture + commit + mise à jour en RAM)
  *
+ * Communication distante (wifi_mqtt.c, tâche FreeRTOS séparée) :
+ *   - télémétrie JSON sur "aeyo/telemetry" toutes les 5 s
+ *   - nouveau seuil reçu sur "aeyo/config/set"
+ *   - la mesure et le seuil sont partagés entre les tâches via un mutex
+ *
  * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h,
- *                  nvs_flash.h + nvs.h
+ *                  nvs_flash.h + nvs.h, freertos/semphr.h
  */
 
 #include <stdbool.h>
 #include <stdint.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "esp_log.h"
 #include "esp_err.h"
 #include "driver/gpio.h"
@@ -34,6 +40,7 @@
 #include "esp_adc/adc_cali_scheme.h"
 #include "nvs_flash.h"
 #include "nvs.h"
+#include "wifi_mqtt.h"
 
 static const char *TAG = "AEYO";
 
@@ -79,8 +86,45 @@ static bool s_cali_ok = false;
 /* Seuil d'alarme courant en mV : chargé depuis la NVS au démarrage */
 static int32_t s_seuil_gaz_mv = SEUIL_GAZ_DEFAUT_MV;
 
-/* Fonction publique (utilisable par les étapes futures : console, Wi-Fi, bouton...) */
-void sauvegarder_seuil(int nouveau_seuil);
+/* ---------- Données partagées entre tâches ---------- */
+/* La boucle de détection écrit la mesure, la tâche réseau la lit, et la tâche
+ * réseau peut modifier le seuil : tout accès passe par ce mutex. */
+static SemaphoreHandle_t s_mutex_donnees = NULL;
+static int  s_derniere_tension_mv = 0;
+static bool s_derniere_alarme = false;
+static bool s_mesure_valide = false;
+
+/* -------------------------------------------------------------------------- */
+/* Accès protégés aux données partagées                                        */
+/* -------------------------------------------------------------------------- */
+static int32_t seuil_lire(void)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    int32_t seuil = s_seuil_gaz_mv;
+    xSemaphoreGive(s_mutex_donnees);
+    return seuil;
+}
+
+static void mesure_publier(int tension_mv, bool alarme)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    s_derniere_tension_mv = tension_mv;
+    s_derniere_alarme = alarme;
+    s_mesure_valide = true;
+    xSemaphoreGive(s_mutex_donnees);
+}
+
+/* Fonction publique (déclarée dans wifi_mqtt.h) : copie de la dernière mesure */
+bool aeyo_lire_donnees(aeyo_donnees_t *out)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    bool valide = s_mesure_valide;
+    out->tension_mv = s_derniere_tension_mv;
+    out->alarme = s_derniere_alarme;
+    out->seuil_mv = s_seuil_gaz_mv;
+    xSemaphoreGive(s_mutex_donnees);
+    return valide;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Initialisation de la partition NVS                                          */
@@ -99,6 +143,7 @@ static void nvs_init(void)
 
 /* -------------------------------------------------------------------------- */
 /* Lecture du seuil depuis la NVS (création avec la valeur par défaut si absent) */
+/* Appelée au démarrage, avant la tâche réseau : pas besoin du mutex ici       */
 /* -------------------------------------------------------------------------- */
 static void seuil_charger(void)
 {
@@ -141,6 +186,7 @@ static void seuil_charger(void)
 
 /* -------------------------------------------------------------------------- */
 /* Modifie le seuil : écriture en NVS + commit + mise à jour de la variable    */
+/* (fonction publique déclarée dans wifi_mqtt.h, appelée depuis la tâche MQTT) */
 /* -------------------------------------------------------------------------- */
 void sauvegarder_seuil(int nouveau_seuil)
 {
@@ -167,8 +213,11 @@ void sauvegarder_seuil(int nouveau_seuil)
     nvs_close(handle);
 
     if (err == ESP_OK) {
+        /* Mise à jour protégée : la boucle de détection lit cette variable */
+        xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
         s_seuil_gaz_mv = nouveau_seuil;
-        ESP_LOGI(TAG, "Nouveau seuil sauvegardé : %ld mV", (long)s_seuil_gaz_mv);
+        xSemaphoreGive(s_mutex_donnees);
+        ESP_LOGI(TAG, "Nouveau seuil sauvegardé : %d mV", nouveau_seuil);
     } else {
         ESP_LOGE(TAG, "Sauvegarde du seuil impossible (%s)", esp_err_to_name(err));
     }
@@ -314,13 +363,21 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "Démarrage du détecteur de gaz AEYO");
 
-    /* La NVS doit être prête avant de lire le seuil */
+    /* Mutex des données partagées : créé avant tout accès */
+    s_mutex_donnees = xSemaphoreCreateMutex();
+    configASSERT(s_mutex_donnees != NULL);
+
+    /* La NVS doit être prête avant de lire le seuil (et avant le Wi-Fi) */
     nvs_init();
     seuil_charger();
 
     adc_init();
     leds_init();
     buzzer_init();
+
+    /* Communication Wi-Fi + MQTT dans une tâche séparée : la boucle de
+     * détection ci-dessous tourne même sans réseau */
+    wifi_mqtt_demarrer();
 
     /* Remarque : le MQ-5 a besoin d'un temps de chauffe (quelques minutes)
      * avant que ses mesures soient fiables. */
@@ -333,9 +390,12 @@ void app_main(void)
         int mv = mq5_lire_mv(&raw);
 
         if (mv >= 0) {
-            /* Comparaison avec le seuil lu en NVS (et non plus une constante) */
-            int32_t seuil = s_seuil_gaz_mv;
+            /* Comparaison avec le seuil courant (lu en NVS, modifiable par MQTT) */
+            int32_t seuil = seuil_lire();
             bool alarme = (mv >= seuil);
+
+            /* Mise à disposition de la mesure pour la télémétrie */
+            mesure_publier(mv, alarme);
 
             ESP_LOGI(TAG, "MQ-5 : brut = %4d | tension = %4d mV | seuil = %ld mV | état = %s",
                      raw, mv, (long)seuil, alarme ? "ALARME" : "NORMAL");

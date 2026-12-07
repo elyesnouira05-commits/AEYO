@@ -1,0 +1,49 @@
+Command: ninja flash
+[1/5] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/partition_table/partition-table.bin C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/aeyo.bin"
+aeyo.bin binary size 0xe6e80 bytes. Smallest app partition is 0x100000 bytes. 0x19180 bytes (10%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\bootloader && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/bootloader/bootloader.bin"
+Bootloader binary size 0x50b0 bytes. 0x2f50 bytes (37%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[4/5] Running utility command for flash
+esptool --chip esp32s3 -p COM5 -b 460800 --before=default-reset --after=hard-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 2MB 0x0 bootloader/bootloader.bin 0x8000 partition_table/partition-table.bin 0x10000 aeyo.bin --diff-with bootloader/bootloader_flashed.bin partition_table/partition-table_flashed.bin aeyo_flashed.bin
+esptool v5.7.0
+Serial port COM5:
+Connecting...
+Connected to ESP32-S3 on COM5:
+Chip type:          ESP32-S3 (QFN56) (revision v0.2)
+Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 8MB (AP_3v3)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                28:84:85:8a:1e:74
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 460800...
+Changed.
+
+Configuring flash size...
+
+Writing 'bootloader/bootloader.bin' at 0x00000000...
+SHA digest in image updated.
+SHA digest in image updated.
+No changed sectors found, verifying if data is in flash...
+'bootloader/bootloader.bin' at 0x00000000 verified.
+
+Writing 'partition_table/partition-table.bin' at 0x00008000...
+No changed sectors found, verifying if data is in flash...
+'partition_table/partition-table.bin' at 0x00008000 verified.
+
+Writing 'aeyo.bin' at 0x00010000...
+Changed data sectors found, fast reflashing...
+Reflashing 231 changed sectors at 0x00010000...
+Flash will be erased from 0x00010000 to 0x000f6fff...
+Compressed 946176 bytes to 611766...
+Writing at 0x0001cd7d  -----------------------------   2.7% 16.00kB/597.43kB [0s] Writing at 0x00027aa5 - ----------------------------   5.4% 32.00kB/597.43kB [0s] Writing at 0x0002e91d -- ---------------------------   8.0% 48.00kB/597.43kB [0s] Writing at 0x00039b88 --- --------------------------  10.7% 64.00kB/597.43kB [0s] Writing at 0x0003fe3c ---- -------------------------  13.4% 80.00kB/597.43kB [1s] Writing at 0x00045ced ---- -------------------------  16.1% 96.00kB/597.43kB [1s] Writing at 0x0004c301 ----- ------------------------  18.7% 112.00kB/597.43kB [1s] Writing at 0x00052300 ------ -----------------------  21.4% 128.00kB/597.43kB [1s] Writing at 0x00058b83 ------- ----------------------  24.1% 144.00kB/597.43kB [1s] Writing at 0x0005ec7d -------- ---------------------  26.8% 160.00kB/597.43kB [1s] Writing at 0x00064570 -------- ---------------------  29.5% 176.00kB/597.43kB [1s] Writing at 0x000697e9 --------- --------------------  32.1% 192.00kB/597.43kB [2s] Writing at 0x0006ed25 ---------- -------------------  34.8% 208.00kB/597.43kB [2s] Writing at 0x00074511 ----------- ------------------  37.5% 224.00kB/597.43kB [2s] Writing at 0x00079d93 ------------ -----------------  40.2% 240.00kB/597.43kB [2s] Writing at 0x0007f0b3 ------------ -----------------  42.9% 256.00kB/597.43kB [2s] Writing at 0x0008471f ------------- ----------------  45.5% 272.00kB/597.43kB [2s] Writing at 0x00089ab5 -------------- ---------------  48.2% 288.00kB/597.43kB [2s] Writing at 0x0008eca1 --------------- --------------  50.9% 304.00kB/597.43kB [2s] Writing at 0x000941a8 ---------------- -------------  53.6% 320.00kB/597.43kB [2s] Writing at 0x000999bb ---------------- -------------  56.2% 336.00kB/597.43kB [3s] Writing at 0x0009ef9b ----------------- ------------  58.9% 352.00kB/597.43kB [3s] Writing at 0x000a4351 ------------------ -----------  61.6% 368.00kB/597.43kB [3s] Writing at 0x000a98de ------------------- ----------  64.3% 384.00kB/597.43kB [3s] Writing at 0x000aef19 -------------------- ---------  67.0% 400.00kB/597.43kB [3s] Writing at 0x000b4d78 -------------------- ---------  69.6% 416.00kB/597.43kB [3s] Writing at 0x000ba840 --------------------- --------  72.3% 432.00kB/597.43kB [3s] Writing at 0x000c03c4 ---------------------- -------  75.0% 448.00kB/597.43kB [3s] Writing at 0x000c60c7 ----------------------- ------  77.7% 464.00kB/597.43kB [3s] Writing at 0x000cba40 ------------------------ -----  80.3% 480.00kB/597.43kB [3s] Writing at 0x000d15e6 ------------------------ -----  83.0% 496.00kB/597.43kB [3s] Writing at 0x000d7418 ------------------------- ----  85.7% 512.00kB/597.43kB [4s] Writing at 0x000dcf80 -------------------------- ---  88.4% 528.00kB/597.43kB [4s] Writing at 0x000e3345 --------------------------- --  91.1% 544.00kB/597.43kB [4s] Writing at 0x000e9567 ---------------------------- -  93.7% 560.00kB/597.43kB [4s] Writing at 0x000ef7fe ---------------------------- -  96.4% 576.00kB/597.43kB [4s] Writing at 0x000f472b -----------------------------   99.1% 592.00kB/597.43kB [4s] Writing at 0x000f7000 ------------------------------ 100.0% 597.43kB/597.43kB [4s] 
+Wrote 946176 bytes (611766 compressed) at 0x00010000 in 4.5 seconds (1663.8 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Hard resetting via RTS pin...
