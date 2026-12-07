@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "aeyo",
-    "project_version":    "baf2b46-dirty",
+    "project_version":    "0fc95ba-dirty",
     "project_path":       "C:/Users/elyes/Desktop/Projet_AEYO/aeyo",
     "idf_path":           "C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf",
     "build_dir":          "C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build",
@@ -1866,7 +1866,7 @@
             "type": "LIBRARY",
             "lib": "__idf_main",
             "reqs": [],
-            "priv_reqs": [ "esp_adc", "esp_driver_gpio", "esp_driver_ledc" ],
+            "priv_reqs": [ "esp_adc", "esp_driver_gpio", "esp_driver_ledc", "nvs_flash" ],
             "managed_reqs": [],
             "managed_priv_reqs": [],
             "file": "C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/main/libmain.a",
@@ -4096,7 +4096,7 @@
             "source": "project_components",
             "lib": "__idf_main",
             "reqs": [],
-            "priv_reqs": [ "esp_adc", "esp_driver_gpio", "esp_driver_ledc" ],
+            "priv_reqs": [ "esp_adc", "esp_driver_gpio", "esp_driver_ledc", "nvs_flash" ],
             "managed_reqs": [],
             "managed_priv_reqs": [],
             "include_dirs": [ "." ]

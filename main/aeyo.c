@@ -8,14 +8,21 @@
  *   - Buzzer (PWM LEDC)           -> GPIO10
  *   - DHT11                       -> GPIO4 (non utilisé pour l'instant)
  *
- * Règle métier :
- *   - tension < 1200 mV  : NORMAL (LED verte allumée, LED rouge éteinte, buzzer muet)
- *   - tension >= 1200 mV : ALARME (LED rouge allumée, LED verte éteinte, buzzer actif)
+ * Règle métier (seuil stocké en NVS, 1200 mV par défaut) :
+ *   - tension < seuil  : NORMAL (LED verte allumée, LED rouge éteinte, buzzer muet)
+ *   - tension >= seuil : ALARME (LED rouge allumée, LED verte éteinte, buzzer actif)
  *
- * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h
+ * Mémoire non volatile (NVS) :
+ *   - espace de noms "aeyo", clé "seuil_gaz_mv" (int32, en mV)
+ *   - lue au démarrage, créée avec la valeur par défaut si elle n'existe pas
+ *   - modifiable via sauvegarder_seuil() (écriture + commit + mise à jour en RAM)
+ *
+ * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h,
+ *                  nvs_flash.h + nvs.h
  */
 
 #include <stdbool.h>
+#include <stdint.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -25,6 +32,8 @@
 #include "esp_adc/adc_oneshot.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
+#include "nvs_flash.h"
+#include "nvs.h"
 
 static const char *TAG = "AEYO";
 
@@ -40,8 +49,14 @@ static const char *TAG = "AEYO";
 #define MQ5_ADC_BITWIDTH     ADC_BITWIDTH_DEFAULT /* 12 bits sur l'ESP32-S3 */
 
 /* ---------- Règle métier ---------- */
-#define SEUIL_GAZ_MV         1200                 /* seuil d'alarme : 1,2 V */
+#define SEUIL_GAZ_DEFAUT_MV  1200                 /* seuil d'alarme par défaut : 1,2 V */
+#define SEUIL_GAZ_MIN_MV     100                  /* bornes acceptées pour un nouveau seuil */
+#define SEUIL_GAZ_MAX_MV     3100                 /* (plage mesurable à 12 dB) */
 #define PERIODE_MESURE_MS    500                  /* une mesure toutes les 500 ms */
+
+/* ---------- NVS ---------- */
+#define NVS_NAMESPACE        "aeyo"               /* espace de noms (15 caractères max) */
+#define NVS_CLE_SEUIL        "seuil_gaz_mv"       /* clé du seuil (15 caractères max) */
 
 /* ---------- Buzzer (LEDC / PWM) ---------- */
 #define BUZZER_LEDC_MODE     LEDC_LOW_SPEED_MODE  /* seul mode disponible sur l'S3 */
@@ -60,6 +75,104 @@ static const char *TAG = "AEYO";
 static adc_oneshot_unit_handle_t s_adc_handle = NULL;
 static adc_cali_handle_t s_cali_handle = NULL;
 static bool s_cali_ok = false;
+
+/* Seuil d'alarme courant en mV : chargé depuis la NVS au démarrage */
+static int32_t s_seuil_gaz_mv = SEUIL_GAZ_DEFAUT_MV;
+
+/* Fonction publique (utilisable par les étapes futures : console, Wi-Fi, bouton...) */
+void sauvegarder_seuil(int nouveau_seuil);
+
+/* -------------------------------------------------------------------------- */
+/* Initialisation de la partition NVS                                          */
+/* -------------------------------------------------------------------------- */
+static void nvs_init(void)
+{
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        /* Partition pleine ou d'un format plus récent : on l'efface puis on réessaie */
+        ESP_LOGW(TAG, "Partition NVS invalide (%s), effacement...", esp_err_to_name(err));
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lecture du seuil depuis la NVS (création avec la valeur par défaut si absent) */
+/* -------------------------------------------------------------------------- */
+static void seuil_charger(void)
+{
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Ouverture NVS impossible (%s), seuil par défaut : %d mV",
+                 esp_err_to_name(err), SEUIL_GAZ_DEFAUT_MV);
+        s_seuil_gaz_mv = SEUIL_GAZ_DEFAUT_MV;
+        return;
+    }
+
+    int32_t valeur = 0;
+    err = nvs_get_i32(handle, NVS_CLE_SEUIL, &valeur);
+    if (err == ESP_OK) {
+        /* Clé trouvée : on utilise la valeur enregistrée */
+        s_seuil_gaz_mv = valeur;
+        ESP_LOGI(TAG, "Seuil lu en NVS : %ld mV", (long)s_seuil_gaz_mv);
+    } else if (err == ESP_ERR_NVS_NOT_FOUND) {
+        /* Premier démarrage : on crée la clé avec la valeur par défaut */
+        s_seuil_gaz_mv = SEUIL_GAZ_DEFAUT_MV;
+        err = nvs_set_i32(handle, NVS_CLE_SEUIL, s_seuil_gaz_mv);
+        if (err == ESP_OK) {
+            err = nvs_commit(handle);
+        }
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "Seuil absent en NVS, créé à %ld mV", (long)s_seuil_gaz_mv);
+        } else {
+            ESP_LOGE(TAG, "Création du seuil en NVS impossible (%s)", esp_err_to_name(err));
+        }
+    } else {
+        /* Autre erreur de lecture : on garde la valeur par défaut */
+        s_seuil_gaz_mv = SEUIL_GAZ_DEFAUT_MV;
+        ESP_LOGE(TAG, "Lecture NVS impossible (%s), seuil par défaut : %d mV",
+                 esp_err_to_name(err), SEUIL_GAZ_DEFAUT_MV);
+    }
+
+    nvs_close(handle);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Modifie le seuil : écriture en NVS + commit + mise à jour de la variable    */
+/* -------------------------------------------------------------------------- */
+void sauvegarder_seuil(int nouveau_seuil)
+{
+    /* Refuse les valeurs hors de la plage mesurable par l'ADC */
+    if (nouveau_seuil < SEUIL_GAZ_MIN_MV || nouveau_seuil > SEUIL_GAZ_MAX_MV) {
+        ESP_LOGE(TAG, "Seuil refusé : %d mV (plage autorisée %d à %d mV)",
+                 nouveau_seuil, SEUIL_GAZ_MIN_MV, SEUIL_GAZ_MAX_MV);
+        return;
+    }
+
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Ouverture NVS impossible (%s), seuil non sauvegardé",
+                 esp_err_to_name(err));
+        return;
+    }
+
+    err = nvs_set_i32(handle, NVS_CLE_SEUIL, (int32_t)nouveau_seuil);
+    if (err == ESP_OK) {
+        /* Le commit garantit l'écriture effective en flash */
+        err = nvs_commit(handle);
+    }
+    nvs_close(handle);
+
+    if (err == ESP_OK) {
+        s_seuil_gaz_mv = nouveau_seuil;
+        ESP_LOGI(TAG, "Nouveau seuil sauvegardé : %ld mV", (long)s_seuil_gaz_mv);
+    } else {
+        ESP_LOGE(TAG, "Sauvegarde du seuil impossible (%s)", esp_err_to_name(err));
+    }
+}
 
 /* -------------------------------------------------------------------------- */
 /* Initialisation de l'ADC1 en mode oneshot + calibration                      */
@@ -201,6 +314,10 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "Démarrage du détecteur de gaz AEYO");
 
+    /* La NVS doit être prête avant de lire le seuil */
+    nvs_init();
+    seuil_charger();
+
     adc_init();
     leds_init();
     buzzer_init();
@@ -216,16 +333,18 @@ void app_main(void)
         int mv = mq5_lire_mv(&raw);
 
         if (mv >= 0) {
-            bool alarme = (mv >= SEUIL_GAZ_MV);
+            /* Comparaison avec le seuil lu en NVS (et non plus une constante) */
+            int32_t seuil = s_seuil_gaz_mv;
+            bool alarme = (mv >= seuil);
 
-            ESP_LOGI(TAG, "MQ-5 : brut = %4d | tension = %4d mV | état = %s",
-                     raw, mv, alarme ? "ALARME" : "NORMAL");
+            ESP_LOGI(TAG, "MQ-5 : brut = %4d | tension = %4d mV | seuil = %ld mV | état = %s",
+                     raw, mv, (long)seuil, alarme ? "ALARME" : "NORMAL");
 
             /* On ne met à jour les sorties que si l'état change */
             if (premier_passage || alarme != alarme_precedente) {
                 appliquer_etat(alarme);
                 if (alarme) {
-                    ESP_LOGW(TAG, "FUITE DE GAZ DÉTECTÉE (%d mV >= %d mV)", mv, SEUIL_GAZ_MV);
+                    ESP_LOGW(TAG, "FUITE DE GAZ DÉTECTÉE (%d mV >= %ld mV)", mv, (long)seuil);
                 } else if (!premier_passage) {
                     ESP_LOGI(TAG, "Retour à la normale");
                 }

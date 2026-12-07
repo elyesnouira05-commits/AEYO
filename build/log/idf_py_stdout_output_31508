@@ -1,0 +1,214 @@
+Command: C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:\Users\elyes\Desktop\.espressif\v6.1.1\esp-idf\tools/idf_monitor.py -p COM5 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\aeyo.elf C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\bootloader\bootloader.elf -m 'C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe' 'C:\Users\elyes\Desktop\.espressif\v6.1.1\esp-idf\tools\idf.py' '-p' 'COM5' --force-color
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40379076
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f8
+[0;32mI (24) boot: ESP-IDF v6.1.1 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec  5 2026 02:19:34[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (25) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (28) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (32) boot.esp32s3: SPI Flash Size : 2MB[0m
+[0;32mI (36) boot: Partition Table:[0m
+[0;32mI (39) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (45) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (51) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (58) boot:  2 factory          factory app      00 00 00010000 00100000[0m
+[0;32mI (65) esp_image: segment 0: paddr=00010020 vaddr=3c020020 size=0bb24h ( 47908) map[0m
+[0;32mI (81) esp_image: segment 1: paddr=0001bb4c vaddr=3fc90d00 size=033e8h ( 13288) load[0m
+[0;32mI (84) esp_image: segment 2: paddr=0001ef3c vaddr=40374000 size=010dch (  4316) load[0m
+[0;32mI (88) esp_image: segment 3: paddr=00020020 vaddr=42000020 size=1a2a8h (107176) map[0m
+[0;32mI (114) esp_image: segment 4: paddr=0003a2d0 vaddr=403750dc size=0bbd0h ( 48080) load[0m
+[0;32mI (125) esp_image: segment 5: paddr=00045ea8 vaddr=50000000 size=00024h (    36) load[0m
+[0;32mI (131) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (138) cpu_start: Multicore app[0m
+[0;32mI (147) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (148) cpu_start: Pro cpu start user code[0m
+[0;32mI (148) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (149) app_init: Application information:[0m
+[0;32mI (153) app_init: Project name:     aeyo[0m
+[0;32mI (156) app_init: App version:      0fc95ba-dirty[0m
+[0;32mI (161) app_init: Compile time:     Dec  7 2026 01:08:53[0m
+[0;32mI (166) app_init: ELF file SHA256:  a5abeba0e...[0m
+[0;32mI (170) app_init: ESP-IDF:          v6.1.1[0m
+[0;32mI (174) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (178) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (182) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (186) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (192) heap_init: At 3FC94C10 len 00054B00 (338 KiB): RAM[0m
+[0;32mI (197) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (202) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (207) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (214) spi_flash: detected chip: boya[0m
+[0;32mI (216) spi_flash: flash io: dio[0m
+[0;33mW (219) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.[0m
+[0;32mI (232) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (238) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (245) main_task: Started on CPU0[0m
+[0;32mI (245) main_task: Calling app_main()[0m
+[0;32mI (255) AEYO: Démarrage du détecteur de gaz AEYO[0m
+[0;32mI (265) AEYO: Seuil lu en NVS : 1200 mV[0m
+[0;32mI (265) AEYO: Calibration ADC activée (curve fitting)[0m
+[0;32mI (265) AEYO: MQ-5 : brut = 1304 | tension = 1143 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (775) AEYO: MQ-5 : brut = 1311 | tension = 1151 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (1275) AEYO: MQ-5 : brut = 1319 | tension = 1157 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (1775) AEYO: MQ-5 : brut = 1309 | tension = 1148 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (2275) AEYO: MQ-5 : brut = 1308 | tension = 1147 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (2775) AEYO: MQ-5 : brut = 1310 | tension = 1149 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (3275) AEYO: MQ-5 : brut = 1309 | tension = 1148 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (3775) AEYO: MQ-5 : brut = 1305 | tension = 1145 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (4275) AEYO: MQ-5 : brut = 1309 | tension = 1148 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (4775) AEYO: MQ-5 : brut = 1308 | tension = 1147 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (5275) AEYO: MQ-5 : brut = 1307 | tension = 1146 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (5775) AEYO: MQ-5 : brut = 1307 | tension = 1146 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (6275) AEYO: MQ-5 : brut = 1309 | tension = 1148 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (6775) AEYO: MQ-5 : brut = 1308 | tension = 1147 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (7275) AEYO: MQ-5 : brut = 1304 | tension = 1143 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (7775) AEYO: MQ-5 : brut = 1305 | tension = 1145 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (8275) AEYO: MQ-5 : brut = 1305 | tension = 1145 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (8775) AEYO: MQ-5 : brut = 1305 | tension = 1145 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (9275) AEYO: MQ-5 : brut = 1303 | tension = 1143 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (9775) AEYO: MQ-5 : brut = 1305 | tension = 1145 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (10275) AEYO: MQ-5 : brut = 1301 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (10775) AEYO: MQ-5 : brut = 1301 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (11275) AEYO: MQ-5 : brut = 1300 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (11775) AEYO: MQ-5 : brut = 1302 | tension = 1142 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (12275) AEYO: MQ-5 : brut = 1299 | tension = 1140 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (12775) AEYO: MQ-5 : brut = 1300 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (13275) AEYO: MQ-5 : brut = 1301 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (13775) AEYO: MQ-5 : brut = 1320 | tension = 1157 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (14275) AEYO: MQ-5 : brut = 1299 | tension = 1140 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (14775) AEYO: MQ-5 : brut = 1351 | tension = 1184 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (15275) AEYO: MQ-5 : brut = 1324 | tension = 1160 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (15775) AEYO: MQ-5 : brut = 1356 | tension = 1188 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (16275) AEYO: MQ-5 : brut = 1365 | tension = 1196 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (16775) AEYO: MQ-5 : brut = 1354 | tension = 1186 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (17275) AEYO: MQ-5 : brut = 1321 | tension = 1159 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (17775) AEYO: MQ-5 : brut = 1357 | tension = 1189 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (18275) AEYO: MQ-5 : brut = 1365 | tension = 1196 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (18775) AEYO: MQ-5 : brut = 1371 | tension = 1201 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (18775) AEYO: FUITE DE GAZ DÉTECTÉE (1201 mV >= 1200 mV)[0m
+[0;32mI (19275) AEYO: MQ-5 : brut = 1373 | tension = 1204 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (19775) AEYO: MQ-5 : brut = 1385 | tension = 1214 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (20275) AEYO: MQ-5 : brut = 1387 | tension = 1215 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (20775) AEYO: MQ-5 : brut = 1387 | tension = 1215 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (21275) AEYO: MQ-5 : brut = 1437 | tension = 1259 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (21775) AEYO: MQ-5 : brut = 1456 | tension = 1275 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (22275) AEYO: MQ-5 : brut = 1463 | tension = 1280 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (22775) AEYO: MQ-5 : brut = 1480 | tension = 1294 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (23275) AEYO: MQ-5 : brut = 1468 | tension = 1284 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (23775) AEYO: MQ-5 : brut = 1479 | tension = 1294 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (24275) AEYO: MQ-5 : brut = 1486 | tension = 1300 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (24775) AEYO: MQ-5 : brut = 1471 | tension = 1287 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (25275) AEYO: MQ-5 : brut = 1427 | tension = 1249 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (25775) AEYO: MQ-5 : brut = 1492 | tension = 1306 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (26275) AEYO: MQ-5 : brut = 1453 | tension = 1272 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (26775) AEYO: MQ-5 : brut = 1439 | tension = 1260 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (27275) AEYO: MQ-5 : brut = 1429 | tension = 1250 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (27775) AEYO: MQ-5 : brut = 1428 | tension = 1251 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (28275) AEYO: MQ-5 : brut = 1419 | tension = 1242 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (28775) AEYO: MQ-5 : brut = 1403 | tension = 1229 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (29275) AEYO: MQ-5 : brut = 1431 | tension = 1251 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (29775) AEYO: MQ-5 : brut = 1367 | tension = 1198 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (29775) AEYO: Retour à la normale[0m
+[0;32mI (30275) AEYO: MQ-5 : brut = 1327 | tension = 1162 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (30775) AEYO: MQ-5 : brut = 1341 | tension = 1175 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (265) AEYO: MQ-5 : brut = 1128 | tension =  992 mV | seuil = 1I (1325) AEYO: MQ-5 : brut = 1160 | tension = 1021 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (1825) AEYO: MQ-5 : brut = 1181 | tension = 1038 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (2325) AEYO: MQ-5 : brut = 1167 | tension = 1026 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (2825) AEYO: MQ-5 : brut = 1175 | tension = 1034 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (3325) AEYO: MQ-5 : brut = 1182 | tension = 1039 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (3825) AEYO: MQ-5 : brut = 1215 | tension = 1067 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (4325) AEYO: MQ-5 : brut = 1213 | tension = 1066 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (4825) AEYO: MQ-5 : brut = 1263 | tension = 1108 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (5325) AEYO: MQ-5 : brut = 1287 | tension = 1129 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (5825) AEYO: MQ-5 : brut = 1301 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (6325) AEYO: MQ-5 : brut = 1255 | tension = 1101 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (6825) AEYO: MQ-5 : brut = 1396 | tension = 1222 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (6825) AEYO: FUITE DE GAZ DÉTECTÉE (1222 mV >= 1200 mV)[0m
+[0;32mI (7325) AEYO: MQ-5 : brut = 1340 | tension = 1175 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (7325) AEYO: Retour à la normale[0m
+[0;32mI (7825) AEYO: MQ-5 : brut = 1375 | tension = 1204 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (7825) AEYO: FUITE DE GAZ DÉTECTÉE (1204 mV >= 1200 mV)[0m
+[0;32mI (8325) AEYO: MQ-5 : brut = 1499 | tension = 1311 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (8825) AEYO: MQ-5 : brut = 1278 | tension = 1122 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (8825) AEYO: Retour à la normale[0m
+[0;32mI (9325) AEYO: MQ-5 : brut = 1469 | tension = 1285 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (9325) AEYO: FUITE DE GAZ DÉTECTÉE (1285 mV >= 1200 mV)[0m
+[0;32mI (9825) AEYO: MQ-5 : brut = 1455 | tension = 1274 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (10325) AEYO: MQ-5 : brut = 1372 | tension = 1202 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (10825) AEYO: MQ-5 : brut = 1307 | tension = 1146 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (10825) AEYO: Retour à la normale[0m
+[0;32mI (11325) AEYO: MQ-5 : brut = 1293 | tension = 1134 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (11825) AEYO: MQ-5 : brut = 1295 | tension = 1137 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (12325) AEYO: MQ-5 : brut = 1298 | tension = 1139 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (12825) AEYO: MQ-5 : brut = 1299 | tension = 1140 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (13325) AEYO: MQ-5 : brut = 1293 | tension = 1134 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (13825) AEYO: MQ-5 : brut = 1293 | tension = 1134 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (14325) AEYO: MQ-5 : brut = 1287 | tension = 1129 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (14825) AEYO: MQ-5 : brut = 1227 | tension = 1078 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (15325) AEYO: MQ-5 : brut = 1278 | tension = 1122 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (15825) AEYO: MQ-5 : brut = 1275 | tension = 1118 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (16325) AEYO: MQ-5 : brut = 1273 | tension = 1117 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (16825) AEYO: MQ-5 : brut = 1275 | tension = 1118 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (17325) AEYO: MQ-5 : brut = 1273 | tension = 1117 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (17825) AEYO: MQ-5 : brut = 1268 | tension = 1114 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (18325) AEYO: MQ-5 : brut = 1263 | tension = 1108 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (18825) AEYO: MQ-5 : brut = 1260 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (19325) AEYO: MQ-5 : brut = 1261 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (19825) AEYO: MQ-5 : brut = 1256 | tension = 1103 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (20325) AEYO: MQ-5 : brut = 1261 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (20825) AEYO: MQ-5 : brut = 1261 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (21325) AEYO: MQ-5 : brut = 1260 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (21825) AEYO: MQ-5 : brut = 1255 | tension = 1101 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (22325) AEYO: MQ-5 : brut = 1258 | tension = 1104 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (22825) AEYO: MQ-5 : brut = 1276 | tension = 1120 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (23325) AEYO: MQ-5 : brut = 1271 | tension = 1115 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (23825) AEYO: MQ-5 : brut = 1272 | tension = 1116 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (24325) AEYO: MQ-5 : brut = 1271 | tension = 1115 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (24825) AEYO: MQ-5 : brut = 1268 | tension = 1114 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (25325) AEYO: MQ-5 : brut = 1263 | tension = 1108 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (25825) AEYO: MQ-5 : brut = 1301 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (26325) AEYO: MQ-5 : brut = 1502 | tension = 1315 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (26325) AEYO: FUITE DE GAZ DÉTECTÉE (1315 mV >= 1200 mV)[0m
+[0;32mI (26825) AEYO: MQ-5 : brut = 1511 | tension = 1323 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (27325) AEYO: MQ-5 : brut = 1339 | tension = 1173 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (27325) AEYO: Retour à la normale[0m
+[0;32mI (27825) AEYO: MQ-5 : brut = 1358 | tension = 1191 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (28325) AEYO: MQ-5 : brut = 1299 | tension = 1140 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (28825) AEYO: MQ-5 : brut = 1244 | tension = 1092 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (29325) AEYO: MQ-5 : brut = 1247 | tension = 1095 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (29825) AEYO: MQ-5 : brut = 1239 | tension = 1088 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (30325) AEYO: MQ-5 : brut = 1325 | tension = 1162 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (30825) AEYO: MQ-5 : brut = 1275 | tension = 1118 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (31325) AEYO: MQ-5 : brut = 1261 | tension = 1107 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (31825) AEYO: MQ-5 : brut = 1223 | tension = 1074 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (32325) AEYO: MQ-5 : brut = 1233 | tension = 1083 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (32825) AEYO: MQ-5 : brut = 1213 | tension = 1066 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (33325) AEYO: MQ-5 : brut = 1223 | tension = 1074 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (33825) AEYO: MQ-5 : brut = 1213 | tension = 1066 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (34325) AEYO: MQ-5 : brut = 1200 | tension = 1054 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (34825) AEYO: MQ-5 : brut = 1195 | tension = 1050 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (35325) AEYO: MQ-5 : brut = 1159 | tension = 1020 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (35825) AEYO: MQ-5 : brut = 1367 | tension = 1198 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (36325) AEYO: MQ-5 : brut = 1371 | tension = 1201 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (36325) AEYO: FUITE DE GAZ DÉTECTÉE (1201 mV >= 1200 mV)[0m
+[0;32mI (36825) AEYO: MQ-5 : brut = 1403 | tension = 1229 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (37325) AEYO: MQ-5 : brut = 1436 | tension = 1258 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (37825) AEYO: MQ-5 : brut = 1436 | tension = 1258 mV | seuil = 1200 mV | état = ALARME[0m
+[0;32mI (38325) AEYO: MQ-5 : brut = 1300 | tension = 1141 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (38325) AEYO: Retour à la normale[0m
+[0;32mI (38825) AEYO: MQ-5 : brut = 1437 | tension = 1259 mV | seuil = 1200 mV | état = ALARME[0m
+[0;33mW (38825) AEYO: FUITE DE GAZ DÉTECTÉE (1259 mV >= 1200 mV)[0m
+[0;32mI (39325) AEYO: MQ-5 : brut = 1146 | tension = 1008 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (39325) AEYO: Retour à la normale[0m
+[0;32mI (39825) AEYO: MQ-5 : brut = 1144 | tension = 1008 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (40325) AEYO: MQ-5 : brut = 1132 | tension =  996 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (40825) AEYO: MQ-5 : brut = 1275 | tension = 1118 mV | seuil = 1200 mV | état = NORMAL[0m
+[0;32mI (41325) AEYO: MQ-5 : brut = 1130 | tension =  995 mV | seuil = 1200 mV | état = NORMAL[0m

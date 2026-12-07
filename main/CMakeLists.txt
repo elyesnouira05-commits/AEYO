@@ -7,4 +7,5 @@ idf_component_register(
         esp_adc           # ADC oneshot + calibration
         esp_driver_gpio   # driver/gpio.h (LEDs)
         esp_driver_ledc   # driver/ledc.h (buzzer PWM)
+        nvs_flash         # nvs_flash.h + nvs.h (seuil sauvegardé)
 )
