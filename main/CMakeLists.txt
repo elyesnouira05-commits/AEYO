@@ -13,4 +13,6 @@ idf_component_register(
         esp_wifi          # esp_wifi.h (Wi-Fi station)
         esp_netif         # esp_netif.h (pile TCP/IP)
         esp_event         # esp_event.h (événements Wi-Fi / IP / MQTT)
+        esp_pm            # esp_pm.h (DFS + Light Sleep automatique)
+        esp_timer         # esp_timer.h (horodatage pour le mode ÉCO et le rapport)
 )

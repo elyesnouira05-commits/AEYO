@@ -55,6 +55,7 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_ana_conv/libesp_ha
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_touch_sens/libesp_hal_touch_sens.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_mm/libesp_mm.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/efuse/libefuse.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_pm/libesp_pm.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_ringbuf/libesp_ringbuf.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_psram/libesp_psram.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/vfs/libvfs.a
@@ -98,7 +99,6 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/app_update/libapp_update.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_partition/libesp_partition.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_gpio/libesp_driver_gpio.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_uart/libesp_hal_uart.a
-C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_pm/libesp_pm.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_timg/libesp_hal_timg.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_wdt/libesp_hal_wdt.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_hal_ana_conv/libesp_hal_ana_conv.a

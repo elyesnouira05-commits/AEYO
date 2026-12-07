@@ -8,6 +8,10 @@
  *       message contenant un nombre, par ex. "1500" ou {"seuil_mv":1500}
  *       -> appel de sauvegarder_seuil(1500)
  *
+ * Énergie : le Wi-Fi est en modem-sleep (WIFI_PS_MIN_MODEM). La radio se coupe
+ * entre deux beacons du point d'accès ; avec le Light Sleep automatique, la
+ * puce dort entre ces beacons et se réveille pour recevoir les messages MQTT.
+ *
  * APIs utilisées : esp_wifi.h, esp_netif.h, esp_event.h, mqtt_client.h
  * (en ESP-IDF v6.x, MQTT est le composant géré "espressif/mqtt",
  *  déclaré dans main/idf_component.yml)
@@ -109,6 +113,11 @@ static void wifi_init_station(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_cfg));
     ESP_ERROR_CHECK(esp_wifi_start());
+
+    /* Modem-sleep : la radio s'éteint entre les beacons (DTIM) du point
+     * d'accès. Indispensable pour que le Light Sleep automatique fonctionne
+     * avec le Wi-Fi connecté (WIFI_PS_NONE l'empêcherait). */
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_MIN_MODEM));
 
     ESP_LOGI(TAG, "Connexion au Wi-Fi \"%s\"...", WIFI_SSID);
 }

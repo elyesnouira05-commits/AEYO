@@ -22,12 +22,26 @@
  *   - nouveau seuil reçu sur "aeyo/config/set"
  *   - la mesure et le seuil sont partagés entre les tâches via un mutex
  *
+ * Gestion d'énergie (esp_pm, Light Sleep automatique) :
+ *   - mode ACTIF : alarme en cours ou alarme il y a moins de 30 s
+ *       -> verrou ESP_PM_NO_LIGHT_SLEEP pris, mesure toutes les 500 ms
+ *   - mode ÉCO   : aucune alarme depuis 30 s
+ *       -> verrou relâché : l'ESP32-S3 passe en Light Sleep dès qu'aucune tâche
+ *          ne travaille, et le timer de FreeRTOS (tickless idle) le réveille
+ *          toutes les 2 s pour mesurer le gaz
+ *       -> le Wi-Fi (modem-sleep) réveille aussi la puce à chaque beacon du
+ *          point d'accès, ce qui permet de recevoir les messages MQTT
+ *   - nécessite CONFIG_PM_ENABLE et CONFIG_FREERTOS_USE_TICKLESS_IDLE
+ *     (voir sdkconfig.defaults)
+ *
  * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h,
- *                  nvs_flash.h + nvs.h, freertos/semphr.h
+ *                  nvs_flash.h + nvs.h, freertos/semphr.h, esp_pm.h, esp_timer.h
  */
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
+#include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"
@@ -40,6 +54,8 @@
 #include "esp_adc/adc_cali_scheme.h"
 #include "nvs_flash.h"
 #include "nvs.h"
+#include "esp_pm.h"
+#include "esp_timer.h"
 #include "wifi_mqtt.h"
 
 static const char *TAG = "AEYO";
@@ -59,11 +75,17 @@ static const char *TAG = "AEYO";
 #define SEUIL_GAZ_DEFAUT_MV  1200                 /* seuil d'alarme par défaut : 1,2 V */
 #define SEUIL_GAZ_MIN_MV     100                  /* bornes acceptées pour un nouveau seuil */
 #define SEUIL_GAZ_MAX_MV     3100                 /* (plage mesurable à 12 dB) */
-#define PERIODE_MESURE_MS    500                  /* une mesure toutes les 500 ms */
+#define PERIODE_MESURE_MS    500                  /* mode ACTIF : une mesure toutes les 500 ms */
 
 /* ---------- NVS ---------- */
 #define NVS_NAMESPACE        "aeyo"               /* espace de noms (15 caractères max) */
 #define NVS_CLE_SEUIL        "seuil_gaz_mv"       /* clé du seuil (15 caractères max) */
+
+/* ---------- Gestion d'énergie ---------- */
+#define PERIODE_ECO_MS       2000                 /* mode ÉCO : réveil et mesure toutes les 2 s */
+#define DELAI_AVANT_ECO_MS   30000                /* 30 s sans alarme avant le Light Sleep */
+#define CPU_FREQ_MIN_MHZ     40                   /* fréquence mini (quartz 40 MHz) */
+#define RAPPORT_PERIODE_MS   60000                /* rapport d'énergie toutes les 60 s */
 
 /* ---------- Buzzer (LEDC / PWM) ---------- */
 #define BUZZER_LEDC_MODE     LEDC_LOW_SPEED_MODE  /* seul mode disponible sur l'S3 */
@@ -93,6 +115,16 @@ static SemaphoreHandle_t s_mutex_donnees = NULL;
 static int  s_derniere_tension_mv = 0;
 static bool s_derniere_alarme = false;
 static bool s_mesure_valide = false;
+
+/* ---------- État de la gestion d'énergie (utilisé par la boucle principale) ---------- */
+#if CONFIG_PM_ENABLE
+static esp_pm_lock_handle_t s_verrou_actif = NULL; /* empêche le Light Sleep en mode ACTIF */
+#endif
+static bool    s_mode_eco = false;               /* false = ACTIF, true = ÉCO */
+static int64_t s_debut_mode_us = 0;              /* instant du dernier changement de mode */
+static int64_t s_cumul_actif_us = 0;             /* temps total passé en mode ACTIF */
+static int64_t s_cumul_eco_us = 0;               /* temps total passé en mode ÉCO */
+static uint32_t s_nb_passages_eco = 0;           /* nombre d'entrées en mode ÉCO */
 
 /* -------------------------------------------------------------------------- */
 /* Accès protégés aux données partagées                                        */
@@ -277,6 +309,11 @@ static void leds_init(void)
     };
     ESP_ERROR_CHECK(gpio_config(&io_cfg));
 
+    /* Les LED gardent leur état pendant le Light Sleep (pas de bascule
+     * automatique vers la configuration "sommeil" des GPIO) */
+    gpio_sleep_sel_dis(PIN_LED_VERTE);
+    gpio_sleep_sel_dis(PIN_LED_ROUGE);
+
     /* LEDs éteintes au démarrage */
     gpio_set_level(PIN_LED_VERTE, 0);
     gpio_set_level(PIN_LED_ROUGE, 0);
@@ -293,7 +330,9 @@ static void buzzer_init(void)
         .timer_num = BUZZER_LEDC_TIMER,
         .duty_resolution = BUZZER_LEDC_RESOL,
         .freq_hz = BUZZER_FREQ_HZ,
-        .clk_cfg = LEDC_AUTO_CLK,
+        /* Horloge quartz (XTAL) : la fréquence du buzzer ne bouge pas quand
+         * esp_pm abaisse la fréquence APB (DFS) */
+        .clk_cfg = LEDC_USE_XTAL_CLK,
     };
     ESP_ERROR_CHECK(ledc_timer_config(&timer_cfg));
 
@@ -341,6 +380,93 @@ static int mq5_lire_mv(int *raw_out)
 }
 
 /* -------------------------------------------------------------------------- */
+/* Gestion d'énergie : DFS + Light Sleep automatique (esp_pm)                  */
+/* -------------------------------------------------------------------------- */
+static void energie_init(void)
+{
+    s_debut_mode_us = esp_timer_get_time();
+
+#if CONFIG_PM_ENABLE
+    /* CPU entre 40 MHz et la fréquence par défaut, Light Sleep autorisé
+     * quand aucun verrou n'est pris */
+    esp_pm_config_t pm_cfg = {
+        .max_freq_mhz = CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,
+        .min_freq_mhz = CPU_FREQ_MIN_MHZ,
+        .light_sleep_enable = true,
+    };
+    ESP_ERROR_CHECK(esp_pm_configure(&pm_cfg));
+
+    /* Verrou du mode ACTIF : pris au démarrage (chauffe du MQ-5, connexion
+     * Wi-Fi), relâché après 30 s sans alarme */
+    ESP_ERROR_CHECK(esp_pm_lock_create(ESP_PM_NO_LIGHT_SLEEP, 0, "aeyo_actif", &s_verrou_actif));
+    ESP_ERROR_CHECK(esp_pm_lock_acquire(s_verrou_actif));
+
+    ESP_LOGI(TAG, "Gestion d'énergie activée : %d-%d MHz, Light Sleep automatique",
+             CPU_FREQ_MIN_MHZ, CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
+#else
+    ESP_LOGW(TAG, "CONFIG_PM_ENABLE désactivé : pas de Light Sleep (voir sdkconfig.defaults)");
+#endif
+}
+
+/* Change de mode (ACTIF <-> ÉCO) en prenant ou relâchant le verrou */
+static void energie_changer_mode(bool eco)
+{
+    if (eco == s_mode_eco) {
+        return;
+    }
+
+    /* Mise à jour des temps cumulés pour le rapport */
+    int64_t maintenant = esp_timer_get_time();
+    if (s_mode_eco) {
+        s_cumul_eco_us += maintenant - s_debut_mode_us;
+    } else {
+        s_cumul_actif_us += maintenant - s_debut_mode_us;
+    }
+    s_debut_mode_us = maintenant;
+    s_mode_eco = eco;
+
+#if CONFIG_PM_ENABLE
+    if (eco) {
+        ESP_ERROR_CHECK(esp_pm_lock_release(s_verrou_actif));
+    } else {
+        ESP_ERROR_CHECK(esp_pm_lock_acquire(s_verrou_actif));
+    }
+#endif
+
+    if (eco) {
+        s_nb_passages_eco++;
+        ESP_LOGI(TAG, "Mode ÉCO : Light Sleep autorisé, mesure toutes les %d ms", PERIODE_ECO_MS);
+    } else {
+        ESP_LOGI(TAG, "Mode ACTIF : Light Sleep bloqué, mesure toutes les %d ms", PERIODE_MESURE_MS);
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rapport d'énergie (à recopier dans le rapport du projet)                    */
+/* -------------------------------------------------------------------------- */
+static void energie_rapport(void)
+{
+    /* Temps cumulés, en comptant la période en cours */
+    int64_t maintenant = esp_timer_get_time();
+    int64_t actif_us = s_cumul_actif_us + (s_mode_eco ? 0 : maintenant - s_debut_mode_us);
+    int64_t eco_us = s_cumul_eco_us + (s_mode_eco ? maintenant - s_debut_mode_us : 0);
+    int64_t total_us = actif_us + eco_us;
+    int pct_eco = (total_us > 0) ? (int)((eco_us * 100) / total_us) : 0;
+
+    /* Ligne au format CSV, facile à copier dans un tableur */
+    ESP_LOGI(TAG, "RAPPORT;uptime_s=%lld;actif_s=%lld;eco_s=%lld;eco_pct=%d;passages_eco=%lu;mode=%s",
+             (long long)(maintenant / 1000000), (long long)(actif_us / 1000000),
+             (long long)(eco_us / 1000000), pct_eco, (unsigned long)s_nb_passages_eco,
+             s_mode_eco ? "ECO" : "ACTIF");
+
+#if CONFIG_PM_PROFILING
+    /* Détail par verrou et temps passé dans chaque mode, dont le Light Sleep
+     * (ligne "SLEEP" du tableau) */
+    esp_pm_dump_locks(stdout);
+#endif
+}
+
+/* -------------------------------------------------------------------------- */
 /* Applique l'état NORMAL ou ALARME aux sorties                                */
 /* -------------------------------------------------------------------------- */
 static void appliquer_etat(bool alarme)
@@ -375,6 +501,9 @@ void app_main(void)
     leds_init();
     buzzer_init();
 
+    /* DFS + Light Sleep automatique (démarre en mode ACTIF) */
+    energie_init();
+
     /* Communication Wi-Fi + MQTT dans une tâche séparée : la boucle de
      * détection ci-dessous tourne même sans réseau */
     wifi_mqtt_demarrer();
@@ -384,6 +513,10 @@ void app_main(void)
 
     bool alarme_precedente = false;
     bool premier_passage = true;
+
+    /* Le démarrage compte comme une "alarme" : 30 s en mode ACTIF au début */
+    int64_t derniere_alarme_us = esp_timer_get_time();
+    int64_t dernier_rapport_us = esp_timer_get_time();
 
     while (1) {
         int raw = 0;
@@ -411,8 +544,25 @@ void app_main(void)
                 alarme_precedente = alarme;
                 premier_passage = false;
             }
+
+            /* Choix du mode d'énergie : ACTIF pendant une alarme et 30 s après */
+            int64_t maintenant = esp_timer_get_time();
+            if (alarme) {
+                derniere_alarme_us = maintenant;
+                energie_changer_mode(false);
+            } else if (maintenant - derniere_alarme_us >= (int64_t)DELAI_AVANT_ECO_MS * 1000) {
+                energie_changer_mode(true);
+            }
         }
 
-        vTaskDelay(pdMS_TO_TICKS(PERIODE_MESURE_MS));
+        /* Rapport d'énergie périodique */
+        if (esp_timer_get_time() - dernier_rapport_us >= (int64_t)RAPPORT_PERIODE_MS * 1000) {
+            dernier_rapport_us = esp_timer_get_time();
+            energie_rapport();
+        }
+
+        /* En mode ÉCO, cette attente de 2 s laisse la puce en Light Sleep :
+         * c'est le timer de FreeRTOS (tickless idle) qui la réveille */
+        vTaskDelay(pdMS_TO_TICKS(s_mode_eco ? PERIODE_ECO_MS : PERIODE_MESURE_MS));
     }
 }

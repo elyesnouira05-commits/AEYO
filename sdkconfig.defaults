@@ -1,0 +1,20 @@
+# Réglages par défaut du projet AEYO (à placer à la racine du projet, à côté
+# du CMakeLists.txt principal). Ils ne s'appliquent qu'à un sdkconfig neuf :
+# supprimer sdkconfig puis relancer idf.py reconfigure (ou régler via menuconfig).
+
+# Cible
+CONFIG_IDF_TARGET="esp32s3"
+
+# Gestion d'énergie : DFS + Light Sleep automatique
+CONFIG_PM_ENABLE=y
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP=3
+
+# Statistiques des verrous et du temps passé en sommeil (pour le rapport).
+# A désactiver pour la version finale : ajoute un léger surcoût.
+CONFIG_PM_PROFILING=y
+
+# Si la console passe par le port USB natif (USB Serial/JTAG) : pas de Light
+# Sleep tant que le câble USB est branché à un PC, sinon le moniteur se coupe.
+# Sans câble de données (alimentation seule), la carte dort normalement.
+CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y
