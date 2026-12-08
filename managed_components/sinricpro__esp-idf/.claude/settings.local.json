@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//mnt/e/esp-idf/docs/en/migration-guides/**)",
+      "Read(//mnt/e/esp-idf/docs/en/migration-guides/release-6.x/6.0/**)",
+      "Bash(python3 -c ' *)",
+      "Bash(sed -i 's/version: \"1.1.2\"/version: \"1.2.1\"/' idf_component.yml)",
+      "Bash(sed -i 's/#define SINRICPRO_VERSION \"1.1.2\"/#define SINRICPRO_VERSION \"1.2.1\"/' include/sinricpro.h)"
+    ]
+  }
+}

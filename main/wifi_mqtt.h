@@ -9,12 +9,13 @@
  *   - réception d'un nom d'image sur "aeyo/image/run" (envoyé à la tâche YOLO)
  *   - publication des 10 dernières mesures sur "aeyo/history" (action IA)
  *   - publication du résultat de chaque analyse sur "aeyo/image/result"
+ *   - signal "IP obtenue" pour les autres tâches réseau (wifi_mqtt_attendre_ip)
  *
  * Toute la communication tourne dans sa propre tâche FreeRTOS : une coupure
  * Wi-Fi ou un broker absent ne bloque jamais la détection locale (LED + buzzer).
  *
- * Ce fichier sert aussi d'interface commune entre aeyo.c, wifi_mqtt.c et
- * yolo_service.cpp (fonctions fournies par aeyo.c).
+ * Ce fichier sert aussi d'interface commune entre aeyo.c, wifi_mqtt.c,
+ * yolo_service.cpp et alexa_service.c (fonctions fournies par aeyo.c).
  */
 
 #pragma once
@@ -65,6 +66,12 @@ bool aeyo_acquitter_alarme(void);
  * les LED dans l'état correspondant à la situation gaz actuelle. */
 void aeyo_auto_test_leds(int nb);
 
+/* Mode test (commande Alexa "allume / éteins mode test") : tant qu'il est
+ * actif, la LED rouge reste allumée quel que soit l'état du gaz.
+ * Le buzzer et la détection ne sont pas modifiés. */
+void aeyo_definir_mode_test(bool actif);
+bool aeyo_mode_test_actif(void);
+
 /* -------------------------------------------------------------------------- */
 /* Interface fournie par wifi_mqtt.c                                           */
 /* -------------------------------------------------------------------------- */
@@ -72,6 +79,13 @@ void aeyo_auto_test_leds(int nb);
 /* Crée la tâche FreeRTOS de communication (Wi-Fi puis MQTT).
  * À appeler après l'initialisation de la NVS. */
 void wifi_mqtt_demarrer(void);
+
+#define WIFI_ATTENTE_INFINIE  UINT32_MAX   /* délai "sans limite" pour l'attente ci-dessous */
+
+/* Bloque la tâche appelante jusqu'à ce que le Wi-Fi ait une adresse IP
+ * (ou jusqu'à delai_ms). Renvoie true si l'IP est disponible.
+ * Utilisable depuis n'importe quelle tâche, après wifi_mqtt_demarrer(). */
+bool wifi_mqtt_attendre_ip(uint32_t delai_ms);
 
 /* Publie un message texte sur un topic. Renvoie false si MQTT n'est pas
  * connecté ou si la publication échoue. */

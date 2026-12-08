@@ -180,6 +180,10 @@
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_utils/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_outbox/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/joltwallet__littlefs/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp_websocket_client/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__cjson/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mdns/cmake_install.cmake",
+		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/sinricpro__esp-idf/cmake_install.cmake",
 		"C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/main/cmake_install.cmake"
 	],
 	"Parallel" : false

@@ -1,4 +1,14 @@
 dependencies:
+  espressif/cjson:
+    component_hash: e788323270d90738662d66fffa910bfe1fba019bba087f01557e70c40485b469
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.7.19~2
   espressif/coco_detect:
     component_hash: 2be6a890923a45fc3f9733310c2928a331eb39c5f288bd38c33b83604dcab2ca
     dependencies:
@@ -67,6 +77,26 @@ dependencies:
     - esp32c61
     - esp32h4
     version: 1.0.2
+  espressif/esp_websocket_client:
+    component_hash: dc00233af846f3a744ada283a300e0d586040aadc3ee67361645ecdce4523672
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.8.0
+  espressif/mdns:
+    component_hash: 2fa43caa78cc170842255bc7bf71f306bc815cae12e9496bfb12372423019ac7
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.15.1
   espressif/mqtt:
     component_hash: fb18bc3b65aa8c94693a9811ffc322cca8a65d92d5ec84983d3e385080e3969c
     dependencies:
@@ -91,11 +121,34 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.23.4
+  sinricpro/esp-idf:
+    component_hash: 7c9ae838d514967f82eccc0fdc28284086226dba6ade537ad0f6bb402b0299fe
+    dependencies:
+    - name: espressif/cjson
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    - name: espressif/esp_websocket_client
+      registry_url: https://components.espressif.com
+      require: private
+      version: ^1.2.0
+    - name: espressif/mdns
+      registry_url: https://components.espressif.com
+      require: private
+      version: ^1.8.0
+    - name: idf
+      require: private
+      version: '>=4.4'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.3.0
 direct_dependencies:
 - espressif/coco_detect
 - espressif/mqtt
 - idf
 - joltwallet/littlefs
-manifest_hash: bcbd220062dab9a39cd32da5e60e7e6f158349a31510ed7d4292d779353fee52
+- sinricpro/esp-idf
+manifest_hash: 54977af79e5ab40ed2088ad8d25a7240d457d979accb025085b11a5a83106892
 target: esp32s3
 version: 3.0.0

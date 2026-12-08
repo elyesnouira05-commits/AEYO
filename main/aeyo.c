@@ -48,6 +48,12 @@
  * "ls" pour lister les images. Fonctionne avec la console sur UART0 (puce
  * USB-UART CP210x/CH340) ou sur le port USB natif (USB Serial/JTAG).
  *
+ * Amazon Alexa (alexa_service.c, tâche FreeRTOS séparée, service SinricPro) :
+ *   - "Mode test"   : "Alexa, allume mode test" -> LED rouge allumée en continu
+ *                     (la LED verte continue d'indiquer l'état réel du gaz)
+ *   - "Capteur gaz" : tension du MQ-5 / 100 lue par Alexa comme une température
+ *   - "Alarme gaz"  : capteur de contact, ouvert = ALARME (routine Alexa)
+ *
  * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h,
  *                  nvs_flash.h + nvs.h, freertos/semphr.h, esp_pm.h, esp_timer.h,
  *                  driver/uart.h + uart_vfs.h + uart_wakeup.h ou
@@ -84,6 +90,7 @@
 #endif
 #include "wifi_mqtt.h"
 #include "yolo_service.h"
+#include "alexa_service.h"
 
 static const char *TAG = "AEYO";
 
@@ -159,6 +166,9 @@ static int s_hist_nb = 0;                        /* nombre de cases remplies (ma
 
 /* Acquittement de l'alarme par l'IA : buzzer coupé jusqu'à la fin de l'alarme */
 static bool s_alarme_acquittee = false;
+
+/* Mode test demandé par Alexa : LED rouge forcée (protégé par le même mutex) */
+static bool s_mode_test = false;
 
 /* ---------- État de la gestion d'énergie (utilisé par la boucle principale) ---------- */
 #if CONFIG_PM_ENABLE
@@ -255,6 +265,24 @@ bool aeyo_lire_donnees(aeyo_donnees_t *out)
     out->seuil_mv = s_seuil_gaz_mv;
     xSemaphoreGive(s_mutex_donnees);
     return valide;
+}
+
+/* Fonction publique (déclarée dans wifi_mqtt.h) : appelée par Alexa.
+ * La boucle principale applique le changement à sa prochaine mesure. */
+void aeyo_definir_mode_test(bool actif)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    s_mode_test = actif;
+    xSemaphoreGive(s_mutex_donnees);
+}
+
+/* Fonction publique (déclarée dans wifi_mqtt.h) : lecture du mode test */
+bool aeyo_mode_test_actif(void)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    bool actif = s_mode_test;
+    xSemaphoreGive(s_mutex_donnees);
+    return actif;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -566,19 +594,24 @@ static void energie_rapport(void)
 }
 
 /* -------------------------------------------------------------------------- */
+/* Affiche l'état sur les LED (sans toucher au buzzer)                         */
+/* -------------------------------------------------------------------------- */
+static void leds_afficher(bool alarme)
+{
+    /* Mode test (Alexa) : LED rouge forcée. La LED verte indique toujours
+     * l'état réel : rouge + verte allumées = mode test, gaz NORMAL. */
+    bool rouge = alarme || aeyo_mode_test_actif();
+    gpio_set_level(PIN_LED_ROUGE, rouge ? 1 : 0);
+    gpio_set_level(PIN_LED_VERTE, alarme ? 0 : 1);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Applique l'état NORMAL ou ALARME aux sorties                                */
 /* -------------------------------------------------------------------------- */
 static void appliquer_etat(bool alarme)
 {
-    if (alarme) {
-        gpio_set_level(PIN_LED_ROUGE, 1);
-        gpio_set_level(PIN_LED_VERTE, 0);
-        buzzer_set(BUZZER_DUTY_ACTIF);
-    } else {
-        gpio_set_level(PIN_LED_ROUGE, 0);
-        gpio_set_level(PIN_LED_VERTE, 1);
-        buzzer_set(BUZZER_DUTY_MUET);
-    }
+    leds_afficher(alarme);
+    buzzer_set(alarme ? BUZZER_DUTY_ACTIF : BUZZER_DUTY_MUET);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -599,8 +632,7 @@ void aeyo_auto_test_leds(int nb)
      * test ; le buzzer, lui, n'est jamais touché par l'auto-test) */
     aeyo_donnees_t d;
     bool alarme = aeyo_lire_donnees(&d) && d.alarme;
-    gpio_set_level(PIN_LED_ROUGE, alarme ? 1 : 0);
-    gpio_set_level(PIN_LED_VERTE, alarme ? 0 : 1);
+    leds_afficher(alarme);   /* tient aussi compte du mode test (Alexa) */
 }
 
 /* -------------------------------------------------------------------------- */
@@ -769,6 +801,11 @@ void app_main(void)
      * détection ci-dessous tourne même sans réseau */
     wifi_mqtt_demarrer();
 
+    /* Alexa (SinricPro) dans sa propre tâche : elle attend que le Wi-Fi
+     * ci-dessus ait une adresse IP, puis ouvre son WebSocket. Sans Internet,
+     * elle attend sans rien bloquer. */
+    alexa_service_demarrer();
+
     /* Lecture du moniteur série dans sa propre tâche (bloquée en attente de
      * caractères : elle ne consomme rien quand personne ne tape) */
     if (serie_init()) {
@@ -782,6 +819,7 @@ void app_main(void)
     bool alarme_precedente = false;
     bool premier_passage = true;
     bool buzzer_coupe = false;   /* true quand l'alarme en cours a été acquittée */
+    bool mode_test_precedent = false;
 
     /* Le démarrage compte comme une "alarme" : 30 s en mode ACTIF au début */
     int64_t derniere_alarme_us = esp_timer_get_time();
@@ -816,6 +854,14 @@ void app_main(void)
                 }
                 alarme_precedente = alarme;
                 premier_passage = false;
+            }
+
+            /* Mode test activé ou désactivé par Alexa : mise à jour des LED */
+            bool mode_test = aeyo_mode_test_actif();
+            if (mode_test != mode_test_precedent) {
+                leds_afficher(alarme);
+                ESP_LOGW(TAG, "Mode test %s (commande Alexa)", mode_test ? "ACTIVÉ : LED rouge allumée" : "désactivé");
+                mode_test_precedent = mode_test;
             }
 
             /* Acquittement demandé par l'IA : buzzer coupé, LED rouge maintenue */

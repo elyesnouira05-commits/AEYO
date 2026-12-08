@@ -198,6 +198,8 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/console/libconsole.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_local_ctrl/libesp_local_ctrl.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/protocomm/libprotocomm.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_https_server/libesp_https_server.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mdns/libespressif__mdns.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_eth/libesp_eth.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/wear_levelling/libwear_levelling.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/fatfs/libfatfs.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/wear_levelling/libwear_levelling.a
@@ -217,8 +219,15 @@ C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/libespress
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_utils/libmqtt_utils_lib.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/lib/mqtt_outbox/libmqtt_outbox_lib.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/joltwallet__littlefs/libjoltwallet__littlefs.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp_websocket_client/libespressif__esp_websocket_client.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__cjson/libespressif__cjson.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mdns/libespressif__mdns.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/sinricpro__esp-idf/libsinricpro__esp-idf.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__esp_websocket_client/libespressif__esp_websocket_client.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__cjson/libespressif__cjson.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/main/libmain.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp_driver_ledc/libesp_driver_ledc.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__coco_detect/libespressif__coco_detect.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__mqtt/libespressif__mqtt.a
 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/joltwallet__littlefs/libjoltwallet__littlefs.a
+C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/sinricpro__esp-idf/libsinricpro__esp-idf.a

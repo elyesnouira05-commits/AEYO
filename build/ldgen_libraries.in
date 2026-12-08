@@ -198,6 +198,8 @@ $<TARGET_FILE:__idf_console>
 $<TARGET_FILE:idf::esp_local_ctrl>
 $<TARGET_FILE:__idf_protocomm>
 $<TARGET_FILE:__idf_esp_https_server>
+$<TARGET_FILE:__idf_espressif__mdns>
+$<TARGET_FILE:__idf_esp_eth>
 $<TARGET_FILE:idf::wear_levelling>
 $<TARGET_FILE:idf::fatfs>
 $<TARGET_FILE:__idf_wear_levelling>
@@ -217,8 +219,15 @@ $<TARGET_FILE:idf::espressif__mqtt>
 $<TARGET_FILE:idf::mqtt::utils>
 $<TARGET_FILE:idf::mqtt::outbox>
 $<TARGET_FILE:idf::joltwallet__littlefs>
+$<TARGET_FILE:idf::espressif__esp_websocket_client>
+$<TARGET_FILE:idf::espressif__cjson>
+$<TARGET_FILE:idf::espressif__mdns>
+$<TARGET_FILE:idf::sinricpro__esp-idf>
+$<TARGET_FILE:__idf_espressif__esp_websocket_client>
+$<TARGET_FILE:__idf_espressif__cjson>
 $<TARGET_FILE:idf::main>
 $<TARGET_FILE:__idf_esp_driver_ledc>
 $<TARGET_FILE:__idf_espressif__coco_detect>
 $<TARGET_FILE:__idf_espressif__mqtt>
 $<TARGET_FILE:__idf_joltwallet__littlefs>
+$<TARGET_FILE:__idf_sinricpro__esp-idf>

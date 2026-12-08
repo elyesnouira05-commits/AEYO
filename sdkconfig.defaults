@@ -5,7 +5,7 @@
 # Cible
 CONFIG_IDF_TARGET="esp32s3"
 
-# ---------- Flash et partitions (module 8 Mo de flash) ----------
+# ---------- Flash et partitions (module N16R8 : 16 Mo de flash) ----------
 CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
@@ -49,3 +49,8 @@ CONFIG_PM_PROFILING=y
 # Si la console passe par le port USB natif (USB Serial/JTAG) : pas de Light
 # Sleep tant que le câble USB est branché à un PC, sinon le moniteur se coupe.
 CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y
+
+# ---------- Alexa (composant SinricPro) ----------
+# Contrôle local (UDP + mDNS sur le réseau de la maison) inutile pour Alexa :
+# désactivé pour économiser la RAM et éviter des réveils inutiles en ÉCO.
+CONFIG_SINRICPRO_ENABLE_LOCAL_CONTROL=n

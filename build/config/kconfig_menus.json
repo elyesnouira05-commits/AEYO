@@ -45641,6 +45641,34 @@
                 "children": [
                     {
                         "children": [],
+                        "depends_on": null,
+                        "help": "Limits how deeply nested arrays/objects can be before cJSON\nrejects to parse them. This is to prevent stack overflows.\nLower values use less stack, higher values allow deeper nesting.",
+                        "id": "CJSON_NESTING_LIMIT",
+                        "name": "CJSON_NESTING_LIMIT",
+                        "range": null,
+                        "title": "Maximum nesting depth for JSON parsing",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Limits the depth for circular reference detection during\nprinting/comparison operations. This prevents infinite loops\nand stack overflows when processing JSON structures with\ncircular references. Lower values use less stack.",
+                        "id": "CJSON_CIRCULAR_LIMIT",
+                        "name": "CJSON_CIRCULAR_LIMIT",
+                        "range": null,
+                        "title": "Maximum depth for circular reference detection",
+                        "type": "int"
+                    }
+                ],
+                "depends_on": null,
+                "id": "component-config-cjson-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__cjson-Kconfig-1",
+                "title": "cJSON",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
+                        "children": [],
                         "depends_on": "!COCO_DETECT_MODEL_IN_SDCARD",
                         "help": null,
                         "id": "FLASH_COCO_DETECT_YOLO11N_S8_V1",
@@ -45781,6 +45809,396 @@
                 "depends_on": null,
                 "id": "component-config-esp-dl-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__esp-dl-Kconfig-1",
                 "title": "ESP-DL",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enable this option will reallocated buffer when send or receive data and free them when end of use.\nThis can save about 2 KB memory when no websocket data send and receive.",
+                        "id": "ESP_WS_CLIENT_ENABLE_DYNAMIC_BUFFER",
+                        "name": "ESP_WS_CLIENT_ENABLE_DYNAMIC_BUFFER",
+                        "range": null,
+                        "title": "Enable websocket client dynamic buffer for send and receive data",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "ESP_WS_CLIENT_SEPARATE_TX_LOCK",
+                                "help": "Timeout for acquiring the TX lock when using separate TX lock.",
+                                "id": "ESP_WS_CLIENT_TX_LOCK_TIMEOUT_MS",
+                                "name": "ESP_WS_CLIENT_TX_LOCK_TIMEOUT_MS",
+                                "range": null,
+                                "title": "TX lock timeout in milliseconds",
+                                "type": "int"
+                            }
+                        ],
+                        "depends_on": null,
+                        "help": "Enable this option will use separate lock for send and receive data.\nThis can avoid the lock contention when send and receive data at the same time.",
+                        "id": "ESP_WS_CLIENT_SEPARATE_TX_LOCK",
+                        "name": "ESP_WS_CLIENT_SEPARATE_TX_LOCK",
+                        "range": null,
+                        "title": "Enable separate tx lock for send and receive data",
+                        "type": "bool"
+                    }
+                ],
+                "depends_on": null,
+                "id": "component-config-esp-websocket-client-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__esp_websocket_client-Kconfig-1",
+                "title": "ESP WebSocket client",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Number of network interfaces to be served by the mDNS library.\nLowering this number helps to reduce some static RAM usage.",
+                        "id": "MDNS_MAX_INTERFACES",
+                        "name": "MDNS_MAX_INTERFACES",
+                        "range": [
+                            1,
+                            9
+                        ],
+                        "title": "Max number of interfaces",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Services take up a certain amount of memory, and allowing fewer\nservices to be open at the same time conserves memory. Specify\nthe maximum amount of services here.",
+                        "id": "MDNS_MAX_SERVICES",
+                        "name": "MDNS_MAX_SERVICES",
+                        "range": null,
+                        "title": "Max number of services",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Allows setting mDNS task priority. Please do not set the task priority\nhigher than priorities of system tasks. Compile time warning/error\nwould be emitted if the chosen task priority were too high.",
+                        "id": "MDNS_TASK_PRIORITY",
+                        "name": "MDNS_TASK_PRIORITY",
+                        "range": [
+                            1,
+                            255
+                        ],
+                        "title": "mDNS task priority",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Allows setting the length of mDNS action queue.",
+                        "id": "MDNS_ACTION_QUEUE_LEN",
+                        "name": "MDNS_ACTION_QUEUE_LEN",
+                        "range": [
+                            8,
+                            64
+                        ],
+                        "title": "Maximum actions pending to the server",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Allows setting mDNS task stacksize.",
+                        "id": "MDNS_TASK_STACK_SIZE",
+                        "name": "MDNS_TASK_STACK_SIZE",
+                        "range": null,
+                        "title": "mDNS task stack size",
+                        "type": "int"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "<choice MDNS_TASK_AFFINITY>",
+                                "help": null,
+                                "id": "MDNS_TASK_AFFINITY_NO_AFFINITY",
+                                "name": "MDNS_TASK_AFFINITY_NO_AFFINITY",
+                                "range": null,
+                                "title": "No affinity",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice MDNS_TASK_AFFINITY>",
+                                "help": null,
+                                "id": "MDNS_TASK_AFFINITY_CPU0",
+                                "name": "MDNS_TASK_AFFINITY_CPU0",
+                                "range": null,
+                                "title": "CPU0",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "!FREERTOS_UNICORE && <choice MDNS_TASK_AFFINITY>",
+                                "help": null,
+                                "id": "MDNS_TASK_AFFINITY_CPU1",
+                                "name": "MDNS_TASK_AFFINITY_CPU1",
+                                "range": null,
+                                "title": "CPU1",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": null,
+                        "help": "Allows setting mDNS tasks affinity, i.e. whether the task is pinned to\nCPU0, pinned to CPU1, or allowed to run on any CPU.",
+                        "id": "component-config-mdns-mdns-task-affinity-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__mdns-Kconfig-41",
+                        "name": "MDNS_TASK_AFFINITY",
+                        "title": "mDNS task affinity",
+                        "type": "choice"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": null,
+                        "id": "MDNS_TASK_AFFINITY",
+                        "name": "MDNS_TASK_AFFINITY",
+                        "range": null,
+                        "title": null,
+                        "type": "hex"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [
+                                    {
+                                        "children": [],
+                                        "depends_on": "(SPIRAM_USE_CAPS_ALLOC || SPIRAM_USE_MALLOC) && <choice MDNS_TASK_MEMORY_ALLOC_FROM>",
+                                        "help": "mDNS task creates on the SPIRAM.\nThis option requires FreeRTOS component to allow creating\ntasks on the external memory.\nPlease read the documentation about FREERTOS_TASK_CREATE_ALLOW_EXT_MEM",
+                                        "id": "MDNS_TASK_CREATE_FROM_SPIRAM",
+                                        "name": "MDNS_TASK_CREATE_FROM_SPIRAM",
+                                        "range": null,
+                                        "title": "mDNS task creates on the SPIRAM (READ HELP)",
+                                        "type": "bool"
+                                    },
+                                    {
+                                        "children": [],
+                                        "depends_on": "<choice MDNS_TASK_MEMORY_ALLOC_FROM>",
+                                        "help": null,
+                                        "id": "MDNS_TASK_CREATE_FROM_INTERNAL",
+                                        "name": "MDNS_TASK_CREATE_FROM_INTERNAL",
+                                        "range": null,
+                                        "title": "mDNS task creates on the internal RAM",
+                                        "type": "bool"
+                                    }
+                                ],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "component-config-mdns-mdns-memory-configuration-select-mdns-task-create-on-which-type-of-memory-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__mdns-Kconfig-66",
+                                "name": "MDNS_TASK_MEMORY_ALLOC_FROM",
+                                "title": "Select mDNS task create on which type of memory",
+                                "type": "choice"
+                            },
+                            {
+                                "children": [
+                                    {
+                                        "children": [],
+                                        "depends_on": "(SPIRAM_USE_CAPS_ALLOC || SPIRAM_USE_MALLOC) && <choice MDNS_MEMORY_ALLOC_FROM>",
+                                        "help": null,
+                                        "id": "MDNS_MEMORY_ALLOC_SPIRAM",
+                                        "name": "MDNS_MEMORY_ALLOC_SPIRAM",
+                                        "range": null,
+                                        "title": "Allocate mDNS memory from SPIRAM",
+                                        "type": "bool"
+                                    },
+                                    {
+                                        "children": [],
+                                        "depends_on": "<choice MDNS_MEMORY_ALLOC_FROM>",
+                                        "help": null,
+                                        "id": "MDNS_MEMORY_ALLOC_INTERNAL",
+                                        "name": "MDNS_MEMORY_ALLOC_INTERNAL",
+                                        "range": null,
+                                        "title": "Allocate mDNS memory from internal RAM",
+                                        "type": "bool"
+                                    }
+                                ],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "component-config-mdns-mdns-memory-configuration-select-mdns-memory-allocation-type-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__mdns-Kconfig-83",
+                                "name": "MDNS_MEMORY_ALLOC_FROM",
+                                "title": "Select mDNS memory allocation type",
+                                "type": "choice"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": "Enable to implement custom memory functions for mDNS library.\nThis option is useful when the application wants to use custom\nmemory allocation functions for mDNS library.",
+                                "id": "MDNS_MEMORY_CUSTOM_IMPL",
+                                "name": "MDNS_MEMORY_CUSTOM_IMPL",
+                                "range": null,
+                                "title": "Implement custom memory functions",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": null,
+                        "id": "component-config-mdns-mdns-memory-configuration-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__mdns-Kconfig-64",
+                        "title": "MDNS Memory Configuration",
+                        "type": "menu"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Configures timeout for adding a new mDNS service. Adding a service\nfails if could not be completed within this time.",
+                        "id": "MDNS_SERVICE_ADD_TIMEOUT_MS",
+                        "name": "MDNS_SERVICE_ADD_TIMEOUT_MS",
+                        "range": [
+                            10,
+                            30000
+                        ],
+                        "title": "mDNS adding service timeout (ms)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Configures period of mDNS timer, which periodically transmits packets\nand schedules mDNS searches.",
+                        "id": "MDNS_TIMER_PERIOD_MS",
+                        "name": "MDNS_TIMER_PERIOD_MS",
+                        "range": [
+                            10,
+                            10000
+                        ],
+                        "title": "mDNS timer period (ms)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enables optional mDNS networking implementation using BSD sockets\nin UDP multicast mode.\nThis option creates a new thread to serve receiving packets (TODO).\nThis option uses additional N sockets, where N is number of interfaces.",
+                        "id": "MDNS_NETWORKING_SOCKET",
+                        "name": "MDNS_NETWORKING_SOCKET",
+                        "range": null,
+                        "title": "Use BSD sockets for mDNS networking",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enable only if the querier and the responder share the same IP address.\nThis usually happens in test mode, where we may run multiple instances of\nresponders/queriers on the same interface.",
+                        "id": "MDNS_SKIP_SUPPRESSING_OWN_QUERIES",
+                        "name": "MDNS_SKIP_SUPPRESSING_OWN_QUERIES",
+                        "range": null,
+                        "title": "Skip suppressing our own packets",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [
+                                    {
+                                        "children": [],
+                                        "depends_on": "MDNS_DEBUG_USE_ESP_LOG",
+                                        "help": "This buffer is used to output mDNS packets in debug prints.",
+                                        "id": "MDNS_DEBUG_BUFFER_SIZE",
+                                        "name": "MDNS_DEBUG_BUFFER_SIZE",
+                                        "range": null,
+                                        "title": "Size of temporary buffer for debug prints",
+                                        "type": "int"
+                                    }
+                                ],
+                                "depends_on": "MDNS_ENABLE_DEBUG_PRINTS",
+                                "help": "Enable this option to route debug prints to ESP_LOG, which allows more flexibility.",
+                                "id": "MDNS_DEBUG_USE_ESP_LOG",
+                                "name": "MDNS_DEBUG_USE_ESP_LOG",
+                                "range": null,
+                                "title": "Route debug prints to ESP_LOG",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": null,
+                        "help": "Enable for the library to log received and sent mDNS packets to stdout.",
+                        "id": "MDNS_ENABLE_DEBUG_PRINTS",
+                        "name": "MDNS_ENABLE_DEBUG_PRINTS",
+                        "range": null,
+                        "title": "Enable debug prints of mDNS packets",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enable for the console cli to be available on the device.\nWhen disabled, mdns does not depend on the console component at all.\nWith the IDF build system v1 the console component has to be part\nof the build when this is enabled; projects that trim the component\nlist (COMPONENTS, EXCLUDE_COMPONENTS or MINIMAL_BUILD) need to\ninclude it or disable this option. With build system v2 mdns\nrequires console itself when this is enabled.",
+                        "id": "MDNS_ENABLE_CONSOLE_CLI",
+                        "name": "MDNS_ENABLE_CONSOLE_CLI",
+                        "range": null,
+                        "title": "Enable Command Line Interface on device console",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enable continuous browse APIs (mdns_browse_new / mdns_browse_delete)\nand the related receive/send paths. Disable to save ~3\u20134 KB of flash\nwhen the application only advertises services or uses one-shot queries.",
+                        "id": "MDNS_ENABLE_BROWSE",
+                        "name": "MDNS_ENABLE_BROWSE",
+                        "range": null,
+                        "title": "Enable mDNS browse (daemon service discovery)",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enables support for IPv4 reverse lookup. If enabled, the mDNS library\nresponse to PTR queries of \"A.B.C.D.in-addr.arpa\" type.",
+                        "id": "MDNS_RESPOND_REVERSE_QUERIES",
+                        "name": "MDNS_RESPOND_REVERSE_QUERIES",
+                        "range": null,
+                        "title": "Enable responding to IPv4 reverse queries",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enables adding multiple service instances under the same service type.",
+                        "id": "MDNS_MULTIPLE_INSTANCE",
+                        "name": "MDNS_MULTIPLE_INSTANCE",
+                        "range": null,
+                        "title": "Multiple instances under the same service type",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": "Set up mDNS for the default WiFi station.\nDisable this option if you do not need mDNS on default WiFi STA.",
+                                "id": "MDNS_PREDEF_NETIF_STA",
+                                "name": "MDNS_PREDEF_NETIF_STA",
+                                "range": null,
+                                "title": "Use predefined interface for WiFi Station",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": "Set up mDNS for the default WiFi Access Point.\nDisable this option if you do not need mDNS on default WiFi AP.",
+                                "id": "MDNS_PREDEF_NETIF_AP",
+                                "name": "MDNS_PREDEF_NETIF_AP",
+                                "range": null,
+                                "title": "Use predefined interface for WiFi Access Point",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "ETH_ENABLED",
+                                "help": "Set up mDNS for the default Ethernet interface.\nDisable this option if you do not need mDNS on default Ethernet.",
+                                "id": "MDNS_PREDEF_NETIF_ETH",
+                                "name": "MDNS_PREDEF_NETIF_ETH",
+                                "range": null,
+                                "title": "Use predefined interface for Ethernet",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": null,
+                        "id": "component-config-mdns-mdns-predefined-interfaces-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__mdns-Kconfig-192",
+                        "title": "MDNS Predefined interfaces",
+                        "type": "menu"
+                    }
+                ],
+                "depends_on": null,
+                "id": "component-config-mdns-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-espressif__mdns-Kconfig-1",
+                "title": "mDNS",
                 "type": "menu"
             },
             {
@@ -46454,6 +46872,247 @@
                 "depends_on": null,
                 "id": "component-config-littlefs-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-joltwallet__littlefs-Kconfig-1",
                 "title": "LittleFS",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "WebSocket server URL for SinricPro service.\nDefault is \"ws.sinric.pro\" (port 443 for wss).",
+                        "id": "SINRICPRO_SERVER_URL",
+                        "name": "SINRICPRO_SERVER_URL",
+                        "range": null,
+                        "title": "SinricPro Server URL",
+                        "type": "string"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "WebSocket server port for SinricPro service.\nUse 443 for wss (secure WebSocket).",
+                        "id": "SINRICPRO_SERVER_PORT",
+                        "name": "SINRICPRO_SERVER_PORT",
+                        "range": null,
+                        "title": "SinricPro Server Port",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "WebSocket path on the server.",
+                        "id": "SINRICPRO_WEBSOCKET_PATH",
+                        "name": "SINRICPRO_WEBSOCKET_PATH",
+                        "range": null,
+                        "title": "WebSocket Path",
+                        "type": "string"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Stack size for the WebSocket handling task.\nIncrease if you see stack overflow errors.",
+                        "id": "SINRICPRO_WEBSOCKET_TASK_STACK_SIZE",
+                        "name": "SINRICPRO_WEBSOCKET_TASK_STACK_SIZE",
+                        "range": null,
+                        "title": "WebSocket task stack size",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Priority of the WebSocket task.\nHigher values = higher priority.",
+                        "id": "SINRICPRO_WEBSOCKET_TASK_PRIORITY",
+                        "name": "SINRICPRO_WEBSOCKET_TASK_PRIORITY",
+                        "range": [
+                            1,
+                            24
+                        ],
+                        "title": "WebSocket task priority",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Stack size for device callback execution task.",
+                        "id": "SINRICPRO_CALLBACK_TASK_STACK_SIZE",
+                        "name": "SINRICPRO_CALLBACK_TASK_STACK_SIZE",
+                        "range": null,
+                        "title": "Callback task stack size",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Priority of the callback execution task.",
+                        "id": "SINRICPRO_CALLBACK_TASK_PRIORITY",
+                        "name": "SINRICPRO_CALLBACK_TASK_PRIORITY",
+                        "range": [
+                            1,
+                            24
+                        ],
+                        "title": "Callback task priority",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Enable verbose debug logging for troubleshooting.",
+                        "id": "SINRICPRO_ENABLE_DEBUG",
+                        "name": "SINRICPRO_ENABLE_DEBUG",
+                        "range": null,
+                        "title": "Enable debug logging",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Maximum number of events that can be queued.",
+                        "id": "SINRICPRO_EVENT_QUEUE_SIZE",
+                        "name": "SINRICPRO_EVENT_QUEUE_SIZE",
+                        "range": [
+                            5,
+                            50
+                        ],
+                        "title": "Event queue size",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Maximum number of messages that can be queued\nfor sending.",
+                        "id": "SINRICPRO_MESSAGE_QUEUE_SIZE",
+                        "name": "SINRICPRO_MESSAGE_QUEUE_SIZE",
+                        "range": [
+                            5,
+                            50
+                        ],
+                        "title": "Message queue size",
+                        "type": "int"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "SINRICPRO_AUTO_RECONNECT",
+                                "help": "Time to wait before attempting reconnection\nafter disconnection.",
+                                "id": "SINRICPRO_RECONNECT_INTERVAL_MS",
+                                "name": "SINRICPRO_RECONNECT_INTERVAL_MS",
+                                "range": [
+                                    1000,
+                                    60000
+                                ],
+                                "title": "Reconnection interval (ms)",
+                                "type": "int"
+                            }
+                        ],
+                        "depends_on": null,
+                        "help": "Automatically reconnect when connection is lost.",
+                        "id": "SINRICPRO_AUTO_RECONNECT",
+                        "name": "SINRICPRO_AUTO_RECONNECT",
+                        "range": null,
+                        "title": "Enable auto-reconnection",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Maximum number of devices that can be registered.",
+                        "id": "SINRICPRO_MAX_DEVICES",
+                        "name": "SINRICPRO_MAX_DEVICES",
+                        "range": [
+                            1,
+                            50
+                        ],
+                        "title": "Maximum number of devices",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Maximum length of device ID string (including null terminator).",
+                        "id": "SINRICPRO_MAX_DEVICE_ID_LEN",
+                        "name": "SINRICPRO_MAX_DEVICE_ID_LEN",
+                        "range": null,
+                        "title": "Maximum device ID length",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": null,
+                        "help": "Interval for sending heartbeat/ping messages to server.",
+                        "id": "SINRICPRO_HEARTBEAT_INTERVAL_MS",
+                        "name": "SINRICPRO_HEARTBEAT_INTERVAL_MS",
+                        "range": [
+                            60000,
+                            600000
+                        ],
+                        "title": "Heartbeat interval (ms)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                                "help": "Keep the UDP listener but do not publish _sinricpro._udp.local.\nThe device is then only reachable at the address the cloud reports\nfor it, and cannot be discovered on the LAN.\n\nSaves the flash and RAM cost of the mdns component.",
+                                "id": "SINRICPRO_LOCAL_CONTROL_NO_MDNS",
+                                "name": "SINRICPRO_LOCAL_CONTROL_NO_MDNS",
+                                "range": null,
+                                "title": "Disable the mDNS announcement",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                                "help": "Wire contract with the SinricPro app. Only change this if the app\nhas been configured to match.",
+                                "id": "SINRICPRO_UDP_PORT",
+                                "name": "SINRICPRO_UDP_PORT",
+                                "range": null,
+                                "title": "Local control UDP port",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                                "help": "Wire contract with the SinricPro app. Only change this if the app\nhas been configured to match.",
+                                "id": "SINRICPRO_UDP_MULTICAST_IP",
+                                "name": "SINRICPRO_UDP_MULTICAST_IP",
+                                "range": null,
+                                "title": "Local control multicast group",
+                                "type": "string"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                                "help": "Stack for the UDP listener task. Device callbacks run on this task,\non top of signature verification and JSON parsing, so lower it only\nafter measuring the high-water mark of your own callbacks.",
+                                "id": "SINRICPRO_UDP_TASK_STACK_SIZE",
+                                "name": "SINRICPRO_UDP_TASK_STACK_SIZE",
+                                "range": null,
+                                "title": "Local control task stack size",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                                "help": "Priority of the UDP listener task.",
+                                "id": "SINRICPRO_UDP_TASK_PRIORITY",
+                                "name": "SINRICPRO_UDP_TASK_PRIORITY",
+                                "range": null,
+                                "title": "Local control task priority",
+                                "type": "int"
+                            }
+                        ],
+                        "depends_on": null,
+                        "help": "Answer signed SinricPro commands received over the LAN, so the\ndevice keeps responding to the app while the cloud is unreachable.\n\nListens on UDP SINRICPRO_UDP_PORT, joined to the SinricPro\nmulticast group and also answering unicast. Requests are dispatched\nthrough the same capability callbacks as cloud requests.",
+                        "id": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                        "name": "SINRICPRO_ENABLE_LOCAL_CONTROL",
+                        "range": null,
+                        "title": "Enable local control (LAN/UDP)",
+                        "type": "bool"
+                    }
+                ],
+                "depends_on": null,
+                "id": "component-config-sinricpro-configuration-C:-Users-elyes-Desktop-Projet_AEYO-aeyo-managed_components-sinricpro__esp-idf-Kconfig-1",
+                "title": "SinricPro Configuration",
                 "type": "menu"
             },
             {

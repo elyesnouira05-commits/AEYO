@@ -93,8 +93,9 @@ static void wifi_evenement(void *arg, esp_event_base_t base, int32_t id, void *d
 /* -------------------------------------------------------------------------- */
 static void wifi_init_station(void)
 {
-    s_wifi_events = xEventGroupCreate();
-    configASSERT(s_wifi_events != NULL);
+    /* Remarque : l'event group s_wifi_events est créé dans wifi_mqtt_demarrer(),
+     * AVANT le lancement des tâches, pour que la tâche Alexa puisse l'attendre
+     * sans risque même si elle démarre avant celle-ci. */
 
     /* Pile TCP/IP + boucle d'événements par défaut + interface station */
     ESP_ERROR_CHECK(esp_netif_init());
@@ -335,13 +336,43 @@ static void tache_communication(void *arg)
 }
 
 /* -------------------------------------------------------------------------- */
+/* Fonction publique : attente bloquante de l'adresse IP (Wi-Fi connecté)      */
+/* -------------------------------------------------------------------------- */
+bool wifi_mqtt_attendre_ip(uint32_t delai_ms)
+{
+    if (s_wifi_events == NULL) {
+        /* wifi_mqtt_demarrer() n'a pas encore été appelée */
+        return false;
+    }
+    TickType_t attente = (delai_ms == WIFI_ATTENTE_INFINIE) ? portMAX_DELAY
+                                                            : pdMS_TO_TICKS(delai_ms);
+    /* La tâche appelante est bloquée (0 % CPU) jusqu'à ce que le gestionnaire
+     * IP_EVENT_STA_GOT_IP pose le bit. Le bit n'est pas effacé à la sortie
+     * (pdFALSE) : plusieurs tâches peuvent attendre la même connexion. */
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_events, BIT_WIFI_CONNECTE,
+                                           pdFALSE, pdTRUE, attente);
+    return (bits & BIT_WIFI_CONNECTE) != 0;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Fonction publique : lance la tâche de communication                         */
 /* -------------------------------------------------------------------------- */
 void wifi_mqtt_demarrer(void)
 {
+    /* Event group créé ici, dans la tâche app_main, avant toute autre tâche
+     * réseau : wifi_mqtt_attendre_ip() peut donc être appelée dès le retour
+     * de cette fonction, quel que soit l'ordre d'exécution des tâches. */
+    if (s_wifi_events == NULL) {
+        s_wifi_events = xEventGroupCreate();
+        configASSERT(s_wifi_events != NULL);
+    }
+
     BaseType_t ok = xTaskCreate(tache_communication, "comm", TACHE_COMM_PILE,
                                 NULL, TACHE_COMM_PRIORITE, NULL);
     if (ok != pdPASS) {
         ESP_LOGE(TAG, "Création de la tâche de communication impossible");
     }
 }
+
+
+

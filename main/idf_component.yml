@@ -6,3 +6,5 @@ dependencies:
   espressif/mqtt: "^1.0.0"            # client MQTT (mqtt_client.h)
   espressif/coco_detect: "^0.4.3"     # YOLO11n COCO + ESP-DL (installé avec)
   joltwallet/littlefs: "^1.23.3"      # système de fichiers LittleFS (esp_littlefs.h)
+  sinricpro/esp-idf: "^1.3.0"         # Alexa via SinricPro (sinricpro.h), apporte
+                                      # esp_websocket_client, cjson et mdns
