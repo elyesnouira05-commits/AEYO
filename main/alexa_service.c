@@ -7,7 +7,8 @@
  *      sans jamais interroger esp_netif elle-même
  *   2. elle initialise SinricPro et déclare 3 appareils virtuels :
  *        - "Mode test"   : interrupteur  -> commande la LED rouge (aeyo.c)
- *        - "Capteur gaz" : capteur de température -> tension MQ-5 / 100
+ *        - "Capteur gaz" : capteur de température -> vraie température et
+ *                          humidité du DHT11 (lues par aeyo.c)
  *        - "Alarme gaz"  : capteur de contact -> ouvert = ALARME
  *   3. le composant SinricPro ouvre un WebSocket TLS vers ws.sinric.pro et
  *      se reconnecte tout seul en cas de coupure
@@ -20,10 +21,10 @@
  *     -> un changement d'état refusé est renvoyé au passage suivant
  *   - interrupteur : 1 événement par seconde
  *
- * Pourquoi un "capteur de température" ? Alexa ne sait pas lire une valeur
- * arbitraire comme "950 mV" : elle ne lit que des types connus (température,
- * état ouvert/fermé, marche/arrêt...). On place donc la tension divisée par
- * 100 dans le champ température : Alexa annonce "9,5 degrés" pour 950 mV.
+ * Température : c'est la vraie valeur du DHT11. Si le DHT11 échoue, aeyo.c
+ * garde la dernière valeur valide (0.0 tant qu'aucune lecture n'a réussi).
+ * La tension du gaz n'est plus envoyée à Alexa : l'état du gaz reste
+ * disponible par l'appareil "Alarme gaz" (ouvert = ALARME).
  *
  * Les callbacks Alexa (ex. "allume mode test") sont exécutés dans la tâche
  * WebSocket du composant SinricPro : ils doivent rester très courts.
@@ -60,9 +61,8 @@ static const char *TAG = "AEYO_ALEXA";
 #define ID_ALARME_GAZ        "6b16ff537d04ce9fd6811570" /* type "Contact Sensor", nom "Alarme gaz" */
 
 /* ---------- Paramètres de la tâche ---------- */
-#define ALEXA_ECHELLE_MV       100.0f   /* 950 mV -> 9,5 "degrés" annoncés par Alexa */
 #define PERIODE_ALEXA_MS       5000     /* vérification des changements toutes les 5 s */
-#define PERIODE_CAPTEUR_GAZ_MS 60000    /* tension envoyée au plus 1 fois/min (limite SinricPro) */
+#define PERIODE_CAPTEUR_GAZ_MS 60000    /* température envoyée au plus 1 fois/min (limite SinricPro) */
 #define ATTENTE_IP_LOG_MS      30000    /* message "toujours en attente" toutes les 30 s */
 #define TACHE_ALEXA_PILE       4096     /* taille de pile (octets) */
 #define TACHE_ALEXA_PRIORITE   1        /* même priorité que la boucle de détection */
@@ -156,7 +156,7 @@ static bool alexa_init(void)
 
     /* Appareil 1 : interrupteur "Mode test" */
     s_mode_test = sinricpro_switch_create(ID_MODE_TEST);
-    /* Appareil 2 : capteur de température "Capteur gaz" (tension / 100) */
+    /* Appareil 2 : capteur de température "Capteur gaz" (DHT11) */
     s_capteur_gaz = sinricpro_temperature_sensor_create(ID_CAPTEUR_GAZ);
     /* Appareil 3 : capteur de contact "Alarme gaz" (ouvert = ALARME) */
     s_alarme_gaz = sinricpro_contact_sensor_create(ID_ALARME_GAZ);
@@ -238,19 +238,20 @@ static void tache_alexa(void *arg)
                 /* SINRICPRO_ERR_RATE_LIMITED : on réessaie au prochain passage */
             }
 
-            /* --- Capteur gaz (température) : au plus 1 envoi par minute --- */
+            /* --- Capteur gaz (température DHT11) : au plus 1 envoi par minute --- */
             int64_t maintenant = esp_timer_get_time();
             if (dernier_envoi_gaz_us == 0 ||
                 maintenant - dernier_envoi_gaz_us >= (int64_t)PERIODE_CAPTEUR_GAZ_MS * 1000) {
-                float valeur = (float)d.tension_mv / ALEXA_ECHELLE_MV;
-                /* humidité : non mesurée (DHT11 pas encore utilisé) -> 0 */
+                /* d.temp_c / d.hum_pct : dernière lecture valide du DHT11,
+                 * ou 0.0 si aucune lecture n'a encore réussi */
                 esp_err_t err = sinricpro_temperature_sensor_send_temperature_event(
-                    s_capteur_gaz, valeur, 0.0f, SINRICPRO_CAUSE_PERIODIC_POLL);
+                    s_capteur_gaz, d.temp_c, d.hum_pct, SINRICPRO_CAUSE_PERIODIC_POLL);
                 if (err == ESP_OK) {
                     dernier_envoi_gaz_us = maintenant;
-                    ESP_LOGI(TAG, "Capteur gaz -> %.1f (soit %d mV)", (double)valeur, d.tension_mv);
+                    ESP_LOGI(TAG, "Capteur gaz -> %.1f °C, %.1f %%%s", (double)d.temp_c,
+                             (double)d.hum_pct, d.dht_valide ? "" : " (DHT11 pas encore lu)");
                 } else if (err != SINRICPRO_ERR_RATE_LIMITED) {
-                    ESP_LOGW(TAG, "Envoi du niveau de gaz échoué : %s", esp_err_to_name(err));
+                    ESP_LOGW(TAG, "Envoi de la température échoué : %s", esp_err_to_name(err));
                 }
             }
         }

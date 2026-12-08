@@ -3,7 +3,8 @@
  *
  * Topics MQTT :
  *   - aeyo/telemetry  (publication, toutes les 5 s)
- *       {"tension_mv":845,"etat":"NORMAL","seuil_mv":1200}
+ *       {"tension_mv":873,"temp":24.5,"hum":55.0,"etat":"NORMAL","seuil_mv":1200}
+ *       temp/hum : dernière lecture valide du DHT11 (0.0 tant qu'aucune n'a réussi)
  *   - aeyo/config/set (abonnement)
  *       message contenant un nombre, par ex. "1500" ou {"seuil_mv":1500}
  *       -> appel de sauvegarder_seuil(1500)
@@ -264,10 +265,17 @@ static void publier_telemetrie(void)
         return; /* aucune mesure encore disponible */
     }
 
-    char json[96];
+    /* temp et hum : 1 décimale. En cas d'échec du DHT11, aeyo.c garde la
+     * dernière valeur valide (ou 0.0 si aucune lecture n'a encore réussi). */
+    char json[128];
     int len = snprintf(json, sizeof(json),
-                       "{\"tension_mv\":%d,\"etat\":\"%s\",\"seuil_mv\":%ld}",
-                       d.tension_mv, d.alarme ? "ALARME" : "NORMAL", (long)d.seuil_mv);
+                       "{\"tension_mv\":%d,\"temp\":%.1f,\"hum\":%.1f,\"etat\":\"%s\",\"seuil_mv\":%ld}",
+                       d.tension_mv, (double)d.temp_c, (double)d.hum_pct,
+                       d.alarme ? "ALARME" : "NORMAL", (long)d.seuil_mv);
+    if (len < 0 || len >= (int)sizeof(json)) {
+        ESP_LOGW(TAG, "JSON de télémétrie tronqué");
+        return;
+    }
 
     int msg_id = esp_mqtt_client_publish(s_mqtt, TOPIC_TELEMETRIE, json, len, 0, 0);
     if (msg_id < 0) {
@@ -373,6 +381,3 @@ void wifi_mqtt_demarrer(void)
         ESP_LOGE(TAG, "Création de la tâche de communication impossible");
     }
 }
-
-
-

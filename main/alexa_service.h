@@ -11,8 +11,8 @@
  *       "Alexa, allume mode test" -> LED rouge allumée en permanence
  *       "Alexa, éteins mode test" -> retour à l'affichage normal
  *   - "Capteur gaz" (Temperature Sensor / Capteur de température)
- *       reçoit la tension du MQ-5 divisée par 100 (950 mV -> 9,5)
- *       "Alexa, quelle est la température de capteur gaz ?" -> "9,5 degrés"
+ *       reçoit la vraie température et l'humidité du DHT11
+ *       "Alexa, quelle est la température de capteur gaz ?" -> "24 degrés"
  *   - "Alarme gaz"  (Contact Sensor / Capteur de contact)
  *       ALARME = "ouvert", NORMAL = "fermé"
  *       -> déclencheur d'une routine Alexa : "Attention, fuite de gaz !"

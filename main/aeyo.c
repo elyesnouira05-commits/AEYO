@@ -6,7 +6,7 @@
  *   - LED verte                   -> GPIO5
  *   - LED rouge                   -> GPIO7
  *   - Buzzer (PWM LEDC)           -> GPIO10
- *   - DHT11                       -> GPIO4 (non utilisé pour l'instant)
+ *   - DHT11 (température/humidité) -> GPIO4 (lu toutes les 5 s, tâche "dht")
  *
  * Règle métier (seuil stocké en NVS, 1200 mV par défaut) :
  *   - tension < seuil  : NORMAL (LED verte allumée, LED rouge éteinte, buzzer muet)
@@ -44,6 +44,11 @@
  *
  * Historique : tableau circulaire des 10 dernières mesures (protégé par mutex)
  *
+ * DHT11 (composant géré "esp-idf-lib/dht", tâche FreeRTOS "dht" sur le cœur 1) :
+ *   - lecture toutes les 5 s ; une seconde tentative 2,5 s plus tard en cas d'échec
+ *   - en cas d'échec : la dernière valeur valide est conservée (0.0 au départ)
+ *   - température + humidité publiées dans "aeyo/telemetry" et envoyées à Alexa
+ *
  * Moniteur série : taper un nom de fichier (ex. "test.jpg") puis Entrée, ou
  * "ls" pour lister les images. Fonctionne avec la console sur UART0 (puce
  * USB-UART CP210x/CH340) ou sur le port USB natif (USB Serial/JTAG).
@@ -51,7 +56,7 @@
  * Amazon Alexa (alexa_service.c, tâche FreeRTOS séparée, service SinricPro) :
  *   - "Mode test"   : "Alexa, allume mode test" -> LED rouge allumée en continu
  *                     (la LED verte continue d'indiquer l'état réel du gaz)
- *   - "Capteur gaz" : tension du MQ-5 / 100 lue par Alexa comme une température
+ *   - "Capteur gaz" : vraie température (et humidité) du DHT11
  *   - "Alarme gaz"  : capteur de contact, ouvert = ALARME (routine Alexa)
  *
  * APIs utilisées : esp_adc/adc_oneshot.h + adc_cali (curve fitting), driver/gpio.h, driver/ledc.h,
@@ -91,6 +96,7 @@
 #include "wifi_mqtt.h"
 #include "yolo_service.h"
 #include "alexa_service.h"
+#include "dht.h"
 
 static const char *TAG = "AEYO";
 
@@ -98,6 +104,7 @@ static const char *TAG = "AEYO";
 #define PIN_LED_VERTE        GPIO_NUM_5
 #define PIN_LED_ROUGE        GPIO_NUM_7
 #define PIN_BUZZER           GPIO_NUM_10
+#define PIN_DHT11            GPIO_NUM_4
 
 /* ---------- ADC (MQ-5 sur GPIO1 = ADC1 canal 0) ---------- */
 #define MQ5_ADC_UNIT         ADC_UNIT_1
@@ -129,6 +136,18 @@ static const char *TAG = "AEYO";
 
 /* ---------- Auto-test des LED ---------- */
 #define AUTO_TEST_DEMI_PERIODE_MS 300             /* 300 ms allumées, 300 ms éteintes */
+
+/* ---------- Capteur DHT11 ---------- */
+#define DHT_PERIODE_MS       5000                 /* une lecture toutes les 5 s */
+#define DHT_DELAI_REESSAI_MS 2500                 /* 2e tentative après un échec (>= 1 s exigé par le DHT11) */
+#define DHT_DELAI_DEMARRAGE_MS 2000               /* le DHT11 a besoin d'environ 1 s après la mise sous tension */
+#define DHT_TACHE_PILE       3072                 /* pile de la tâche DHT (octets) */
+#define DHT_TACHE_PRIORITE   3                    /* passe devant l'IA (lecture très courte) */
+#define DHT_TACHE_COEUR      1                    /* cœur 1 : le Wi-Fi (cœur 0) n'est pas perturbé */
+#define DHT_TEMP_MIN_C       -10.0f               /* bornes de plausibilité (DHT11 : 0..50 °C, */
+#define DHT_TEMP_MAX_C       70.0f                /*  20..90 % HR) : au-delà, lecture rejetée  */
+#define DHT_HUM_MIN_PCT      0.0f
+#define DHT_HUM_MAX_PCT      100.0f
 
 /* ---------- Buzzer (LEDC / PWM) ---------- */
 #define BUZZER_LEDC_MODE     LEDC_LOW_SPEED_MODE  /* seul mode disponible sur l'S3 */
@@ -169,6 +188,11 @@ static bool s_alarme_acquittee = false;
 
 /* Mode test demandé par Alexa : LED rouge forcée (protégé par le même mutex) */
 static bool s_mode_test = false;
+
+/* Dernières valeurs valides du DHT11 (protégées par le même mutex) */
+static float s_temp_c = 0.0f;
+static float s_hum_pct = 0.0f;
+static bool  s_dht_valide = false;
 
 /* ---------- État de la gestion d'énergie (utilisé par la boucle principale) ---------- */
 #if CONFIG_PM_ENABLE
@@ -263,8 +287,21 @@ bool aeyo_lire_donnees(aeyo_donnees_t *out)
     out->tension_mv = s_derniere_tension_mv;
     out->alarme = s_derniere_alarme;
     out->seuil_mv = s_seuil_gaz_mv;
+    out->temp_c = s_temp_c;
+    out->hum_pct = s_hum_pct;
+    out->dht_valide = s_dht_valide;
     xSemaphoreGive(s_mutex_donnees);
     return valide;
+}
+
+/* Enregistrement d'une lecture valide du DHT11 */
+static void dht_publier(float temp_c, float hum_pct)
+{
+    xSemaphoreTake(s_mutex_donnees, portMAX_DELAY);
+    s_temp_c = temp_c;
+    s_hum_pct = hum_pct;
+    s_dht_valide = true;
+    xSemaphoreGive(s_mutex_donnees);
 }
 
 /* Fonction publique (déclarée dans wifi_mqtt.h) : appelée par Alexa.
@@ -636,6 +673,85 @@ void aeyo_auto_test_leds(int nb)
 }
 
 /* -------------------------------------------------------------------------- */
+/* DHT11 : préparation de la broche GPIO4                                      */
+/* -------------------------------------------------------------------------- */
+static void dht_init(void)
+{
+    /* Ligne de données en drain ouvert (géré par la bibliothèque) : le
+     * pull-up interne (~45 kΩ) sert de secours si le module n'a pas déjà sa
+     * résistance de 10 kΩ (les modules sur petite carte l'ont en général). */
+    gpio_reset_pin(PIN_DHT11);
+    gpio_set_direction(PIN_DHT11, GPIO_MODE_INPUT_OUTPUT_OD);
+    gpio_set_pull_mode(PIN_DHT11, GPIO_PULLUP_ONLY);
+    gpio_set_level(PIN_DHT11, 1);   /* ligne au repos = niveau haut */
+}
+
+/* Une lecture complète, avec contrôle de plausibilité. Ne plante jamais :
+ * toute erreur (timeout, checksum, valeur absurde) renvoie simplement false. */
+static bool dht_lire(float *temp_c, float *hum_pct)
+{
+    float t = 0.0f;
+    float h = 0.0f;
+    esp_err_t err = dht_read_float_data(DHT_TYPE_DHT11, PIN_DHT11, &h, &t);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "DHT11 : lecture échouée (%s)", esp_err_to_name(err));
+        return false;
+    }
+    if (t < DHT_TEMP_MIN_C || t > DHT_TEMP_MAX_C || h < DHT_HUM_MIN_PCT || h > DHT_HUM_MAX_PCT) {
+        ESP_LOGW(TAG, "DHT11 : valeurs rejetées (%.1f °C, %.1f %%)", (double)t, (double)h);
+        return false;
+    }
+    *temp_c = t;
+    *hum_pct = h;
+    return true;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tâche DHT11 : lecture toutes les 5 s, dernière valeur gardée si échec       */
+/* -------------------------------------------------------------------------- */
+static void tache_dht(void *arg)
+{
+    (void)arg;
+    uint32_t echecs_consecutifs = 0;
+
+    /* Laisser le capteur se stabiliser après la mise sous tension */
+    vTaskDelay(pdMS_TO_TICKS(DHT_DELAI_DEMARRAGE_MS));
+
+    while (1) {
+        float t;
+        float h;
+        bool ok = dht_lire(&t, &h);
+
+        /* Le DHT11 rate parfois une trame : une seconde tentative suffit
+         * presque toujours (au moins 1 s entre deux lectures) */
+        if (!ok) {
+            vTaskDelay(pdMS_TO_TICKS(DHT_DELAI_REESSAI_MS));
+            ok = dht_lire(&t, &h);
+        }
+
+        if (ok) {
+            dht_publier(t, h);
+            if (echecs_consecutifs > 0) {
+                ESP_LOGI(TAG, "DHT11 : lecture rétablie après %lu échec(s)",
+                         (unsigned long)echecs_consecutifs);
+            }
+            echecs_consecutifs = 0;
+            ESP_LOGI(TAG, "DHT11 : température = %.1f °C | humidité = %.1f %%",
+                     (double)t, (double)h);
+        } else {
+            echecs_consecutifs++;
+            /* Rien n'est modifié : télémétrie et Alexa gardent la dernière
+             * valeur valide (0.0 si aucune lecture n'a encore réussi) */
+            ESP_LOGW(TAG, "DHT11 indisponible (%lu échec(s) de suite) : dernière valeur conservée",
+                     (unsigned long)echecs_consecutifs);
+        }
+
+        /* Attente bloquante : compatible avec le Light Sleep du mode ÉCO */
+        vTaskDelay(pdMS_TO_TICKS(DHT_PERIODE_MS));
+    }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Moniteur série : initialisation de la lecture (UART0 ou USB Serial/JTAG)    */
 /* -------------------------------------------------------------------------- */
 #if CONFIG_ESP_CONSOLE_UART && CONFIG_PM_ENABLE
@@ -787,6 +903,7 @@ void app_main(void)
     adc_init();
     leds_init();
     buzzer_init();
+    dht_init();
 
     /* DFS + Light Sleep automatique (démarre en mode ACTIF) */
     energie_init();
@@ -805,6 +922,15 @@ void app_main(void)
      * ci-dessus ait une adresse IP, puis ouvre son WebSocket. Sans Internet,
      * elle attend sans rien bloquer. */
     alexa_service_demarrer();
+
+    /* DHT11 dans sa propre tâche, sur le cœur 1 : la bibliothèque coupe les
+     * interruptions de ce cœur pendant ~25 ms à chaque lecture (timing de la
+     * trame), ce qui ne doit gêner ni le Wi-Fi ni la boucle de détection. */
+    BaseType_t ok_dht = xTaskCreatePinnedToCore(tache_dht, "dht", DHT_TACHE_PILE, NULL,
+                                                DHT_TACHE_PRIORITE, NULL, DHT_TACHE_COEUR);
+    if (ok_dht != pdPASS) {
+        ESP_LOGE(TAG, "Création de la tâche DHT11 impossible (la détection de gaz continue)");
+    }
 
     /* Lecture du moniteur série dans sa propre tâche (bloquée en attente de
      * caractères : elle ne consomme rien quand personne ne tape) */

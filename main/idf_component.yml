@@ -8,3 +8,4 @@ dependencies:
   joltwallet/littlefs: "^1.23.3"      # système de fichiers LittleFS (esp_littlefs.h)
   sinricpro/esp-idf: "^1.3.0"         # Alexa via SinricPro (sinricpro.h), apporte
                                       # esp_websocket_client, cjson et mdns
+  esp-idf-lib/dht: "^1.3.0"           # DHT11 / DHT22 (dht.h), compatible pilotes v6

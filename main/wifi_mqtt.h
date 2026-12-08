@@ -5,6 +5,7 @@
  *   - connexion au Wi-Fi en mode station
  *   - connexion à un broker MQTT
  *   - publication de la télémétrie (JSON) sur "aeyo/telemetry" toutes les 5 s
+ *     (gaz + température et humidité du DHT11)
  *   - réception d'un nouveau seuil sur "aeyo/config/set" (sauvegardé en NVS)
  *   - réception d'un nom d'image sur "aeyo/image/run" (envoyé à la tâche YOLO)
  *   - publication des 10 dernières mesures sur "aeyo/history" (action IA)
@@ -36,6 +37,9 @@ typedef struct {
     int     tension_mv;   /* dernière tension mesurée sur le MQ-5 (mV) */
     bool    alarme;       /* true = ALARME, false = NORMAL */
     int32_t seuil_mv;     /* seuil d'alarme courant (mV) */
+    float   temp_c;       /* température DHT11 (°C) : dernière valeur valide, 0.0 si aucune */
+    float   hum_pct;      /* humidité DHT11 (%) : dernière valeur valide, 0.0 si aucune */
+    bool    dht_valide;   /* true dès qu'une lecture du DHT11 a réussi */
 } aeyo_donnees_t;
 
 /* Une entrée de l'historique circulaire des mesures */

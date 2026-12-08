@@ -1,0 +1,72 @@
+Command: ninja flash
+[1/6] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/partition_table/partition-table.bin C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/aeyo.bin"
+aeyo.bin binary size 0x1fdd30 bytes. Smallest app partition is 0x300000 bytes. 0x1022d0 bytes (34%) free.
+[2/6] Performing build step for 'bootloader'
+[1/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\bootloader && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/Users/elyes/Desktop/.espressif/v6.1.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/bootloader/bootloader.bin"
+Bootloader binary size 0x5650 bytes. 0x29b0 bytes (33%) free.
+[3/6] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build && C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\littlefs_py_venv\Scripts\python.exe -m littlefs create C:/Users/elyes/Desktop/Projet_AEYO/aeyo/littlefs_image C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/littlefs.bin -v --fs-size=0x200000 --name-max=64 --block-size=4096"
+LittleFS Configuration:
+  Block Size:       4096  /  0x1000
+  Image Size:    2097152  /  0x200000
+  Block Count:       512
+  Name Max:           64
+  Image:       C:\Users\elyes\Desktop\Projet_AEYO\aeyo\build\littlefs.bin
+Adding File:      ciseaux.jpg
+Adding File:      livre.jpg
+Adding File:      stop.jpg
+[4/6] No install step for 'bootloader'
+[5/6] Completed 'bootloader'
+[5/6] Running utility command for flash
+esptool --chip esp32s3 -p COM5 -b 460800 --before=default-reset --after=hard-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 16MB 0x0 bootloader/bootloader.bin 0x8000 partition_table/partition-table.bin 0x310000 espdl_models/coco_detect.espdl 0x10000 aeyo.bin 0x610000 littlefs.bin --diff-with bootloader/bootloader_flashed.bin partition_table/partition-table_flashed.bin espdl_models/coco_detect.espdl aeyo_flashed.bin littlefs_flashed.bin
+esptool v5.7.0
+Serial port COM5:
+Connecting...
+Connected to ESP32-S3 on COM5:
+Chip type:          ESP32-S3 (QFN56) (revision v0.2)
+Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 8MB (AP_3v3)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                28:84:85:8a:1e:74
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 460800...
+Changed.
+
+Configuring flash size...
+
+Writing 'bootloader/bootloader.bin' at 0x00000000...
+SHA digest in image updated.
+SHA digest in image updated.
+No changed sectors found, verifying if data is in flash...
+'bootloader/bootloader.bin' at 0x00000000 verified.
+
+Writing 'partition_table/partition-table.bin' at 0x00008000...
+No changed sectors found, verifying if data is in flash...
+'partition_table/partition-table.bin' at 0x00008000 verified.
+
+Writing 'espdl_models/coco_detect.espdl' at 0x00310000...
+No changed sectors found, verifying if data is in flash...
+'espdl_models/coco_detect.espdl' at 0x00310000 verified.
+
+Writing 'aeyo.bin' at 0x00010000...
+Changed data sectors found, fast reflashing...
+Reflashing 1 changed sector at 0x00010000...
+Flash will be erased from 0x00010000 to 0x00010fff...
+Compressed 4096 bytes to 1926...
+Writing at 0x00011000 ------------------------------ 100.0% 1.88kB/1.88kB [0s] 
+Wrote 4096 bytes (1926 compressed) at 0x00010000 in 0.0 seconds (3833.6 kbit/s).
+Reflashing 504 changed sectors at 0x00016000...
+Flash will be erased from 0x00016000 to 0x0020dfff...
+Compressed 2064384 bytes to 1064663...
+Writing at 0x000238ff ------------------------------   1.5% 16.00kB/1.02MB [0s] Writing at 0x0002fb6f  -----------------------------   3.1% 32.00kB/1.02MB [0s] Writing at 0x000367d9 - ----------------------------   4.6% 48.00kB/1.02MB [0s] Writing at 0x0003b5d0 - ----------------------------   6.2% 64.00kB/1.02MB [1s] Writing at 0x000406b1 -- ---------------------------   7.7% 80.00kB/1.02MB [1s] Writing at 0x00046aec -- ---------------------------   9.2% 96.00kB/1.02MB [1s] Writing at 0x0004ed64 --- --------------------------  10.8% 112.00kB/1.02MB [1s] Writing at 0x0005b218 --- --------------------------  12.3% 128.00kB/1.02MB [1s] Writing at 0x00066093 ---- -------------------------  13.9% 144.00kB/1.02MB [1s] Writing at 0x0006c892 ---- -------------------------  15.4% 160.00kB/1.02MB [2s] Writing at 0x000744ae ----- ------------------------  16.9% 176.00kB/1.02MB [2s] Writing at 0x00079ebc ----- ------------------------  18.5% 192.00kB/1.02MB [2s] Writing at 0x0007f609 ------ -----------------------  20.0% 208.00kB/1.02MB [2s] Writing at 0x00084c4a ------ -----------------------  21.5% 224.00kB/1.02MB [2s] Writing at 0x0008a818 ------ -----------------------  23.1% 240.00kB/1.02MB [2s] Writing at 0x00090a24 ------- ----------------------  24.6% 256.00kB/1.02MB [3s] Writing at 0x00096c87 ------- ----------------------  26.2% 272.00kB/1.02MB [3s] Writing at 0x0009f53c -------- ---------------------  27.7% 288.00kB/1.02MB [3s] Writing at 0x000a65bd -------- ---------------------  29.2% 304.00kB/1.02MB [3s] Writing at 0x000af3e5 --------- --------------------  30.8% 320.00kB/1.02MB [3s] Writing at 0x000c6069 --------- --------------------  32.3% 336.00kB/1.02MB [4s] Writing at 0x000cfba8 ---------- -------------------  33.9% 352.00kB/1.02MB [4s] Writing at 0x000dc2d7 ---------- -------------------  35.4% 368.00kB/1.02MB [4s] Writing at 0x000f6868 ----------- ------------------  36.9% 384.00kB/1.02MB [5s] Writing at 0x001182ca ----------- ------------------  38.5% 400.00kB/1.02MB [5s] Writing at 0x0012c8eb ------------ -----------------  40.0% 416.00kB/1.02MB [6s] Writing at 0x001357dd ------------ -----------------  41.6% 432.00kB/1.02MB [6s] Writing at 0x0013d4c1 ------------ -----------------  43.1% 448.00kB/1.02MB [6s] Writing at 0x00142deb ------------- ----------------  44.6% 464.00kB/1.02MB [7s] Writing at 0x00147c44 ------------- ----------------  46.2% 480.00kB/1.02MB [7s] Writing at 0x0014d726 -------------- ---------------  47.7% 496.00kB/1.02MB [7s] Writing at 0x001535f0 -------------- ---------------  49.2% 512.00kB/1.02MB [7s] Writing at 0x00158dcb --------------- --------------  50.8% 528.00kB/1.02MB [7s] Writing at 0x0015e25f --------------- --------------  52.3% 544.00kB/1.02MB [7s] Writing at 0x0016355c ---------------- -------------  53.9% 560.00kB/1.02MB [7s] Writing at 0x00168a94 ---------------- -------------  55.4% 576.00kB/1.02MB [7s] Writing at 0x0016e317 ----------------- ------------  56.9% 592.00kB/1.02MB [7s] Writing at 0x00173c42 ----------------- ------------  58.5% 608.00kB/1.02MB [7s] Writing at 0x00179098 ------------------ -----------  60.0% 624.00kB/1.02MB [7s] Writing at 0x0017e5ab ------------------ -----------  61.6% 640.00kB/1.02MB [8s] Writing at 0x0018399f ------------------ -----------  63.1% 656.00kB/1.02MB [8s] Writing at 0x00188b52 ------------------- ----------  64.6% 672.00kB/1.02MB [8s] Writing at 0x0018e103 ------------------- ----------  66.2% 688.00kB/1.02MB [8s] Writing at 0x00193834 -------------------- ---------  67.7% 704.00kB/1.02MB [8s] Writing at 0x00198da3 -------------------- ---------  69.3% 720.00kB/1.02MB [8s] Writing at 0x0019e1c0 --------------------- --------  70.8% 736.00kB/1.02MB [8s] Writing at 0x001a36e2 --------------------- --------  72.3% 752.00kB/1.02MB [8s] Writing at 0x001a8e11 ---------------------- -------  73.9% 768.00kB/1.02MB [8s] Writing at 0x001ae7de ---------------------- -------  75.4% 784.00kB/1.02MB [8s] Writing at 0x001b3787 ----------------------- ------  76.9% 800.00kB/1.02MB [8s] Writing at 0x001b898c ----------------------- ------  78.5% 816.00kB/1.02MB [8s] Writing at 0x001bd934 ------------------------ -----  80.0% 832.00kB/1.02MB [8s] Writing at 0x001c2acc ------------------------ -----  81.6% 848.00kB/1.02MB [9s] Writing at 0x001c7f8d ------------------------ -----  83.1% 864.00kB/1.02MB [9s] Writing at 0x001cd1d6 ------------------------- ----  84.6% 880.00kB/1.02MB [9s] Writing at 0x001d2375 ------------------------- ----  86.2% 896.00kB/1.02MB [9s] Writing at 0x001d790d -------------------------- ---  87.7% 912.00kB/1.02MB [9s] Writing at 0x001e188b -------------------------- ---  89.3% 928.00kB/1.02MB [9s] Writing at 0x001e903f --------------------------- --  90.8% 944.00kB/1.02MB [9s] Writing at 0x001ee929 --------------------------- --  92.3% 960.00kB/1.02MB [9s] Writing at 0x001f6175 ---------------------------- -  93.9% 976.00kB/1.02MB [9s] Writing at 0x001fc16b ---------------------------- -  95.4% 992.00kB/1.02MB [9s] Writing at 0x002032d0 -----------------------------   97.0% 1008.00kB/1.02MB [9s] Writing at 0x002084aa -----------------------------   98.5% 1.00MB/1.02MB [9s] Writing at 0x0020e000 ------------------------------ 100.0% 1.02MB/1.02MB [9s] 
+Wrote 2064384 bytes (1064663 compressed) at 0x00016000 in 9.9 seconds (1660.0 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'littlefs.bin' at 0x00610000...
+No changed sectors found, verifying if data is in flash...
+'littlefs.bin' at 0x00610000 verified.
+
+Hard resetting via RTS pin...

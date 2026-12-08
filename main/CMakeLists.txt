@@ -1,7 +1,8 @@
 # Composant principal du projet AEYO (détecteur de gaz)
 # En ESP-IDF v6.x, les pilotes sont des composants séparés : il faut les déclarer.
 # Les composants gérés (espressif/mqtt, espressif/coco_detect qui apporte ESP-DL,
-# joltwallet/littlefs, sinricpro/esp-idf pour Alexa) sont déclarés dans
+# joltwallet/littlefs, sinricpro/esp-idf pour Alexa, esp-idf-lib/dht pour le
+# DHT11) sont déclarés dans
 # idf_component.yml : le Component Manager les ajoute automatiquement aux
 # dépendances, il ne faut pas les écrire ici.
 idf_component_register(
@@ -9,7 +10,7 @@ idf_component_register(
     INCLUDE_DIRS "."
     PRIV_REQUIRES
         esp_adc           # ADC oneshot + calibration
-        esp_driver_gpio   # driver/gpio.h (LEDs)
+        esp_driver_gpio   # driver/gpio.h (LEDs, broche du DHT11)
         esp_driver_ledc   # driver/ledc.h (buzzer PWM)
         nvs_flash         # nvs_flash.h + nvs.h (seuil sauvegardé)
         esp_wifi          # esp_wifi.h (Wi-Fi station)

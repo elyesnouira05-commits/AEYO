@@ -754,6 +754,11 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
+  include("C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/esp-idf-lib__dht/cmake_install.cmake")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for the subdirectory.
   include("C:/Users/elyes/Desktop/Projet_AEYO/aeyo/build/esp-idf/espressif__dl_fft/cmake_install.cmake")
 endif()
 
