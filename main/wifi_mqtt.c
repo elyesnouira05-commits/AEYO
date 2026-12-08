@@ -43,9 +43,9 @@
 static const char *TAG = "AEYO_NET";
 
 /* ---------- Paramètres à adapter ---------- */
-#define WIFI_SSID            "TUNISIETELECOM-2.4G-Ntt2"           /* nom du réseau (2,4 GHz uniquement) */
-#define WIFI_MOT_DE_PASSE    "DqK8hAGk"   /* mot de passe du réseau */
-#define MQTT_BROKER_IP       "192.168.100.8"       /* IP du PC qui fait tourner Mosquitto */
+#define WIFI_SSID            "Ayette"           /* nom du réseau (2,4 GHz uniquement) */
+#define WIFI_MOT_DE_PASSE    "Ayette789!"   /* mot de passe du réseau */
+#define MQTT_BROKER_IP       "172.20.10.2"       /* IP du PC qui fait tourner Mosquitto */
 #define MQTT_BROKER_PORT     "1883"               /* port MQTT non chiffré */
 
 /* ---------- Topics et cadence ---------- */
